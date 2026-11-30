@@ -14,11 +14,11 @@ on attention, go under that week's three lines.
 
 ## Week 1 · v0.1 · How LLMs work, and your first call
 
-**What I built:**
+**What I built:** A cloned sourcebook repo running locally with uv: `uv sync` installed the dependencies, `uv run pytest -q` passed 11 tests, and `uv run ruff check .` passed, with `.env` kept out of git.
 
-**One decision + evidence:**
+**One decision + evidence:** I cloned the course template instead of starting from `uv init`. The starter's 11 passing tests and clean lint showed the project was set up correctly.
 
-**One thing that broke:**
+**One thing that broke:** `uv init` created a `src/` package layout, so `uv run main.py` failed with "program not found". I fixed it by adding a plain `main.py` and simplifying `pyproject.toml`.
 
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
