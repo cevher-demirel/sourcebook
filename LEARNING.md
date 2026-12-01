@@ -14,11 +14,17 @@ on attention, go under that week's three lines.
 
 ## Week 1 · v0.1 · How LLMs work, and your first call
 
-**What I built:** A cloned sourcebook repo running locally with uv: `uv sync` installed the dependencies, `uv run pytest -q` passed 11 tests, and `uv run ruff check .` passed, with `.env` kept out of git.
+**Day 1, what I built:** A cloned sourcebook repo running locally with uv: `uv sync` installed the dependencies, `uv run pytest -q` passed 11 tests, and `uv run ruff check .` passed, with `.env` kept out of git.
 
-**One decision + evidence:** I cloned the course template instead of starting from `uv init`. The starter's 11 passing tests and clean lint showed the project was set up correctly.
+**Day 1, decision + evidence:** I cloned the course template instead of starting from `uv init`. The starter's 11 passing tests and clean lint showed the project was set up correctly.
 
-**One thing that broke:** `uv init` created a `src/` package layout, so `uv run main.py` failed with "program not found". I fixed it by adding a plain `main.py` and simplifying `pyproject.toml`.
+**Day 1, what broke:** `uv init` created a `src/` package layout, so `uv run main.py` failed with "program not found". I fixed it by adding a plain `main.py` and simplifying `pyproject.toml`.
+
+**Day 2, tokens:** Measured one English paragraph with the OpenAI tokenizer: 429 characters, 91 tokens, about 4.7 characters per token.
+
+**Day 2, decision + evidence:** I measured the paragraph instead of relying on the "about 4 characters per token" rule. The result, 4.7, was a little higher, because common words like "morning" and "notebook" are single tokens.
+
+**Day 2, what broke:** My estimate of the paragraph's length (390 characters) was wrong. The tokenizer counted 429, so I now measure instead of guessing.
 
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
