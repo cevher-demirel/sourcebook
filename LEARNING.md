@@ -25,7 +25,18 @@ on attention, go under that week's three lines.
 **Day 2, decision + evidence:** I measured the paragraph instead of relying on the "about 4 characters per token" rule. The result, 4.7, was a little higher, because common words like "morning" and "notebook" are single tokens.
 
 **Day 2, what broke:** My estimate of the paragraph's length (390 characters) was wrong. The tokenizer counted 429, so I now measure instead of guessing.
+ 
+ **Day 3, how models are built:**
 
+Models learn from large collections of internet text, books and code. At each step, a model predicts the probabilities of the next token and picks one at random, which is why the same prompt can give different answers.
+
+**Day 3, why models are confidently wrong:**
+
+A model predicts likely text rather than checking facts, and it has no built-in way to know when it's wrong. The fixes are grounding (answering from supplied sources), abstaining (saying "I don't know") and evals (measuring accuracy on questions with known answers).
+
+**Day 3, ML vs AI engineering:**
+
+ML engineers train models, including neural networks, to reduce loss. AI engineers build products on top of pretrained models, using prompts, retrieval and tests.
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
 **What I built:**
