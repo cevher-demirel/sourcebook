@@ -80,6 +80,13 @@ Many reasoning models don't accept temperature or top-p, because they're built t
 
 Both scale with tokens. Each request is billed for the input it reads and the output it writes, and the response takes longer as either grows.
 
+**Models compared:**
+
+- Small model: Claude Haiku 5.5 
+- Larger model: Claude Sonnet 5.5 
+
+Both have the same context window and max output, so the difference is speed, price and default effort.
+
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
 **What I built:**
