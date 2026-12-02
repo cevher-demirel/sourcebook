@@ -37,6 +37,15 @@ A model predicts likely text rather than checking facts, and it has no built-in 
 **Day 3, ML vs AI engineering:**
 
 ML engineers train models, including neural networks, to reduce loss. AI engineers build products on top of pretrained models, using prompts, retrieval and tests.
+
+**Day 4, how a transformer works:**
+
+Each token starts as a vector (an embedding) that represents its meaning. 
+Attention lets each token look at the other tokens and decide which ones matter for it. 
+Transformer layers update those vectors, using parameters that training has tuned. 
+The model then predicts the next token, appends it to the text, and repeats the process.
+ Every new token reruns over all the text so far, so cost and wait grow with length.
+
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
 **What I built:**
