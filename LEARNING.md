@@ -14,37 +14,71 @@ on attention, go under that week's three lines.
 
 ## Week 1 · v0.1 · How LLMs work, and your first call
 
-**Day 1, what I built:** A cloned sourcebook repo running locally with uv: `uv sync` installed the dependencies, `uv run pytest -q` passed 11 tests, and `uv run ruff check .` passed, with `.env` kept out of git.
+### Day 1
 
-**Day 1, decision + evidence:** I cloned the course template instead of starting from `uv init`. The starter's 11 passing tests and clean lint showed the project was set up correctly.
+**What I built:**
 
-**Day 1, what broke:** `uv init` created a `src/` package layout, so `uv run main.py` failed with "program not found". I fixed it by adding a plain `main.py` and simplifying `pyproject.toml`.
+A cloned sourcebook repo running locally with uv: `uv sync` installed the dependencies, `uv run pytest -q` passed 11 tests, and `uv run ruff check .` passed, with `.env` kept out of git.
 
-**Day 2, tokens:** Measured one English paragraph with the OpenAI tokenizer: 429 characters, 91 tokens, about 4.7 characters per token.
+**Decision + evidence:**
 
-**Day 2, decision + evidence:** I measured the paragraph instead of relying on the "about 4 characters per token" rule. The result, 4.7, was a little higher, because common words like "morning" and "notebook" are single tokens.
+I cloned the course template instead of starting from `uv init`. The starter's 11 passing tests and clean lint showed the project was set up correctly.
 
-**Day 2, what broke:** My estimate of the paragraph's length (390 characters) was wrong. The tokenizer counted 429, so I now measure instead of guessing.
- 
- **Day 3, how models are built:**
+**What broke:**
+
+`uv init` created a `src/` package layout, so `uv run main.py` failed with "program not found". I fixed it by adding a plain `main.py` and simplifying `pyproject.toml`.
+
+### Day 2
+
+**Tokens:**
+
+Measured one English paragraph with the OpenAI tokenizer: 429 characters, 91 tokens, about 4.7 characters per token.
+
+**Decision + evidence:**
+
+I measured the paragraph instead of relying on the "about 4 characters per token" rule. The result, 4.7, was a little higher, because common words like "morning" and "notebook" are single tokens.
+
+**What broke:**
+
+My estimate of the paragraph's length (390 characters) was wrong. The tokenizer counted 429, so I now measure instead of guessing.
+
+### Day 3
+
+**How models are built:**
 
 Models learn from large collections of internet text, books and code. At each step, a model predicts the probabilities of the next token and picks one at random, which is why the same prompt can give different answers.
 
-**Day 3, why models are confidently wrong:**
+**Why models are confidently wrong:**
 
 A model predicts likely text rather than checking facts, and it has no built-in way to know when it's wrong. The fixes are grounding (answering from supplied sources), abstaining (saying "I don't know") and evals (measuring accuracy on questions with known answers).
 
-**Day 3, ML vs AI engineering:**
+**ML vs AI engineering:**
 
 ML engineers train models, including neural networks, to reduce loss. AI engineers build products on top of pretrained models, using prompts, retrieval and tests.
 
-**Day 4, how a transformer works:**
+### Day 4
+
+**How a transformer works:**
 
 Each token starts as a vector (an embedding) that represents its meaning. 
 Attention lets each token look at the other tokens and decide which ones matter for it. 
 Transformer layers update those vectors, using parameters that training has tuned. 
-The model then predicts the next token, appends it to the text, and repeats the process.
- Every new token reruns over all the text so far, so cost and wait grow with length.
+The model then predicts the next token, appends it to the text, and repeats the process. 
+Every new token reruns over all the text so far, so cost and wait grow with length.
+
+### Day 5
+
+**Sampling settings:**
+
+Temperature controls how random the next-token choice is: higher is more varied, lower is more predictable. Top-p limits the choices to the most likely tokens whose probabilities add up to p.
+
+**Why settings differ:**
+
+Many reasoning models don't accept temperature or top-p, because they're built to make controlled choices that aim for a good result. Instead, they offer a reasoning-effort control, which sets how much the model thinks before it answers. Even at temperature 0, output isn't fully reproducible, because the servers and hardware can do the same math slightly differently from run to run.
+
+**Cost and latency:**
+
+Both scale with tokens. Each request is billed for the input it reads and the output it writes, and the response takes longer as either grows.
 
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
