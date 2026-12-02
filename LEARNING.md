@@ -82,8 +82,9 @@ Both scale with tokens. Each request is billed for the input it reads and the ou
 
 **Models compared:**
 
-- Small model: Claude Haiku 5.5 
-- Larger model: Claude Sonnet 5.5 
+- Small, fast model: Claude Haiku 5.5 (`claude-haiku-5-5`). Context window 1M tokens (1,000,000), maximum output 128K tokens (128,000). Controls: adaptive thinking and default effort medium. Fastest, from $0.10 input and $0.50 output per million tokens.
+- 
+Larger model: Claude Sonnet 5.5 (`claude-sonnet-5-5`). Context window 1M tokens (1,000,000), maximum output 128K tokens (128,000). Controls: adaptive thinking and default effort high. Fast, $2 input and $10 output per million tokens.
 
 Both have the same context window and max output, so the difference is speed, price and default effort.
 
