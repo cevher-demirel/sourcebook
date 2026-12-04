@@ -83,10 +83,37 @@ Both scale with tokens. Each request is billed for the input it reads and the ou
 **Models compared:**
 
 - Small, fast model: Claude Haiku 5.5 (`claude-haiku-5-5`). Context window 1M tokens (1,000,000), maximum output 128K tokens (128,000). Controls: adaptive thinking and default effort medium. Fastest, from $0.10 input and $0.50 output per million tokens.
-- 
-Larger model: Claude Sonnet 5.5 (`claude-sonnet-5-5`). Context window 1M tokens (1,000,000), maximum output 128K tokens (128,000). Controls: adaptive thinking and default effort high. Fast, $2 input and $10 output per million tokens.
+- Larger model: Claude Sonnet 5.5 (`claude-sonnet-5-5`). Context window 1M tokens (1,000,000), maximum output 128K tokens (128,000). Controls: adaptive thinking and default effort high. Fast, $2 input and $10 output per million tokens.
 
 Both have the same context window and max output, so the difference is speed, price and default effort.
+
+### Day 6
+
+**What I built:**
+
+- llm/client.py, one shared ask() that every script uses.
+- It reads text blocks by type, not position.
+- It logs every call to logs/calls.jsonl (model, stop reason, tokens, latency).
+- It raises NoText for cut-off, refusal or empty answers.
+
+**My max_tokens decision:**
+
+- ask() is strict by default: a cut-off or refused answer raises NoText instead of returning half an answer. 
+- A caller can pass strict=False to get the cut-off text on purpose. An empty answer always raises.
+- A half answer looks real, so it should never get through by accident, but I still want to see partial text when I'm experimenting.
+- Evidence: the 40-token call raised NoText: max_tokens, and the days question with 40 tokens raised NoText: empty.
+
+**What broke, and how I fixed it:**
+- resp.content[0].text crashed with AttributeError: 'ThinkingBlock'... on the days question. Fix: join the blocks by type.
+- The key worked without load_dotenv() only because VS Code had loaded it into the terminal. With it removed: TypeError: Could not resolve authentication method. Fix: load_dotenv().
+- Running by path gave ModuleNotFoundError: No module named 'llm'. Fix: run from the root with -m.
+- Forgetting Remove-Item left the fake key set, so the bad-model test showed "Key rejected".
+
+**Errors I caused on purpose:**
+
+- I used a fake key and it caused "Key rejected" and Check ANTHROPIC_API_KEY in .env.
+- I used a fake model name and i got the error of "Model not found. Check LLM_MODEL in .env (currently: not-a-real-model)"
+- temperature --- 400 ... temperature: Extra inputs are not permitted
 
 ## Week 2 · v0.2 · Prompts, schemas and tools
 

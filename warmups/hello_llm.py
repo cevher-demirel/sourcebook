@@ -1,28 +1,22 @@
+"""Three calls to the model, one question asked three ways."""
 import os
 
 import anthropic
-from dotenv import load_dotenv
 
-load_dotenv()
-
-MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
-client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-
-
-def ask(prompt: str, max_tokens: int = 400, **options) -> str:
-    resp = client.messages.create(
-        model=MODEL,
-        max_tokens=max_tokens,
-        messages=[{"role": "user", "content": prompt}],
-        **options,
-    )
-
-    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
-
-    return "".join(b.text for b in resp.content if b.type == "text")
-
+from llm.client import NoText, ask
 
 q = "In two sentences, what is a context window?"
-print(ask(q))
-print(ask(q, max_tokens=40))
-print(ask(q, output_config={"effort": "low"}))
+
+try:
+    print(ask(q))
+    print(ask(q, max_tokens=40, strict=False))  # cut-off text, on purpose
+    print(ask(q, output_config={"effort": "low"}))
+    print(ask(q, max_tokens=40))  # strict (the default): should raise NoText
+except NoText as e:
+    print(f"No usable answer: {e.reason}")
+except anthropic.BadRequestError as e:
+    print(f"Bad request: the API rejected a setting. {e.message}")
+except anthropic.NotFoundError:
+    print(f"Model not found. Check LLM_MODEL in .env (currently: {os.getenv('LLM_MODEL')})")
+except anthropic.AuthenticationError:
+    print("Key rejected. Check ANTHROPIC_API_KEY in .env.")
