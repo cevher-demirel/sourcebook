@@ -9,9 +9,9 @@ q = "In two sentences, what is a context window?"
 
 try:
     print(ask(q))
-    print(ask(q, max_tokens=40, strict=False))  # cut-off text, on purpose
+    print(ask(q, max_tokens=40, strict=False))
     print(ask(q, output_config={"effort": "low"}))
-    print(ask(q, max_tokens=40))  # strict (the default): should raise NoText
+    print(ask(q, max_tokens=40))
 except NoText as e:
     print(f"No usable answer: {e.reason}")
 except anthropic.BadRequestError as e:

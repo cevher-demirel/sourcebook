@@ -1,3 +1,18 @@
+# sourcebook
+
+## Run it
+
+```bash
+git clone https://github.com/cevher-demirel/sourcebook.git
+cd sourcebook
+uv sync
+# set one variable: ANTHROPIC_API_KEY
+uv run python -m warmups.hello_llm
+```
+
+Tested from a fresh clone on 2026-12-08.
+
+
 # Sourcebook starter
 
 The starting repo for the capstone in the [PixioLab AI Mentor](https://pixiolab.com)

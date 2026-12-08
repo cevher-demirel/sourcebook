@@ -14,6 +14,18 @@ on attention, go under that week's three lines.
 
 ## Week 1 · v0.1 · How LLMs work, and your first call
 
+**What I built:**
+
+A shared client (`llm/client.py`) that every script calls. It logs each call's settings, stop reason, tokens, block types and latency to `logs/calls.jsonl`, and refuses to return cut-off, refused or empty answers. On top of it: a warm-up, an experiment runner and a 3-turn chat, with every result written in `EXPERIMENTS.md`.
+
+**One decision + evidence:**
+
+I put the request's settings in every log row. Evidence: after Day 6, the log had rows for the default, max_tokens=40 and low-effort calls, but nothing in them said which was which. With settings logged, I could read all three experiment passes straight from the log.
+
+**One thing that broke:**
+
+In the fresh-clone test, the first run failed with a bare `400`. Checking `$env:ANTHROPIC_API_KEY.Length` showed 1 instead of 106: Ctrl+V in the hidden key prompt had typed one control character instead of pasting. A right-click paste fixed it, and the clone ran with only the key set.
+
 ### Day 1
 
 **What I built:**
