@@ -135,6 +135,19 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **One thing that broke:**
 
+### Day 8
+
+**Prompt rules (tutorial chapters 1–3):**
+
+- **Put how to answer in the system prompt, and the question in the user message.** Evidence: with a system prompt asking only for critical-thinking questions, "Why is the sky blue?" came back as questions with no answer, 2 of 2 runs.
+- **Close every choice you want made, including the answer's shape.** Evidence: "Who is the best basketball player of all time?" named both Jordan and LeBron, 2 of 2 runs. Adding "if you had to pick one" named Jordan, 2 of 2, but still wrapped in paragraphs: a bare answer needs "reply with only the name".
+- **A role changes the voice; test it before trusting it to change accuracy.** Evidence: "You are a cat" turned a one-sentence opinion into a cat's voice. The married/unmarried logic puzzle was answered correctly with and without the "logic bot" role.
+
+**What surprised me:**
+
+- "Skip the preamble" changed nothing: the haiku came back with no preamble both ways. The tutorial was written for an older model.
+- The exercise 3.1 grader passed a reply that opened "Yes, the equation is solved correctly" and only later called it incorrect. A keyword check can pass for the wrong reason.
+
 ## Week 3 · v0.3 · RAG
 
 **What I built:**
