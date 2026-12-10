@@ -13,7 +13,7 @@ Rules:
 - Sentence two says why it matters to an engineer.
 - Plain words, no analogies.
 
-Output format:
+Output format: two lines, each starting with its label.
 What it is: <one sentence>
 Why it matters: <one sentence>"""
 RUNS = 5
