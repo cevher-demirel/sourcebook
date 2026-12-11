@@ -1,4 +1,4 @@
-version: 1
+version: 2
 model: claude-haiku-5-5
 effort: medium
 max_tokens: 1024
@@ -12,3 +12,6 @@ system: |
 
   Output format: a JSON object with exactly these keys:
   name, title, company, email, phone.
+
+  A program reads your reply with json.loads, so reply with the JSON object
+  only: no code fence, and no text before or after the object.
