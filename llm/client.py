@@ -26,7 +26,13 @@ class NoText(Exception):
         self.reason = reason
 
 
-def chat(messages: list[dict], max_tokens: int = 400, strict: bool = True, **options) -> str:
+def chat(
+    messages: list[dict],
+    max_tokens: int = 400,
+    strict: bool = True,
+    model: str | None = None,
+    **options,
+) -> str:
     """Send a whole conversation and return the model's text.
 
     Strict by default: a cut-off or refused answer raises NoText. Pass strict=False
@@ -34,7 +40,7 @@ def chat(messages: list[dict], max_tokens: int = 400, strict: bool = True, **opt
     """
     start = time.perf_counter()
     resp = client.messages.create(
-        model=MODEL,
+        model=model or MODEL,
         max_tokens=max_tokens,
         messages=messages,
         **options,
@@ -71,6 +77,7 @@ def log_call(resp, latency: float, settings: dict) -> None:
         "stop_reason": resp.stop_reason,
         "input_tokens": resp.usage.input_tokens,
         "output_tokens": resp.usage.output_tokens,
+        "thinking_tokens": getattr(getattr(resp.usage, "output_tokens_details", None), "thinking_tokens", None),
         "block_types": [b.type for b in resp.content],
         "latency_s": round(latency, 3),
     }

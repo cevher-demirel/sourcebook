@@ -1,0 +1,54 @@
+- id: tidy
+  email: |
+    Hi,
+    Thanks for the demo yesterday. Send the pricing sheet when you can.
+
+    Marta Okafor
+    Head of Operations, Brightwave Logistics
+    marta.okafor@brightwave.example
+    +1 555 0142
+  expected: {name: Marta Okafor, title: Head of Operations, company: Brightwave Logistics, email: marta.okafor@brightwave.example, phone: "+1 555 0142"}
+
+- id: forward
+  email: |
+    Sam, can you add this guy to the CRM? Skip the mobile number,
+    Viktor prefers email.
+    Lena
+
+    ---------- Forwarded message ----------
+    From: Viktor Hale <viktor.hale@corvane.example>
+
+    Good talking at the expo. Let's set up a call next week.
+
+    Viktor Hale
+    VP Procurement, Corvane Systems
+    Mobile: +44 7700 900123
+  expected: {name: Viktor Hale, title: VP Procurement, company: Corvane Systems, email: viktor.hale@corvane.example, phone: "+44 7700 900123"}
+
+- id: first-name
+  email: |
+    Can you send the integration docs over?
+    Priya
+    priya.raman@northwindtools.example
+  expected: {name: Priya, title: null, company: null, email: priya.raman@northwindtools.example, phone: null}
+
+- id: no-phone
+  email: |
+    Hello, following up on our call about the pilot.
+
+    Daniel Brooks
+    Engineering Manager, Tidepool Analytics
+    daniel.brooks@tidepool.example
+  expected: {name: Daniel Brooks, title: Engineering Manager, company: Tidepool Analytics, email: daniel.brooks@tidepool.example, phone: null}
+
+- id: reply
+  email: |
+    Works for me, Thursday at 10.
+
+    Best,
+    Keiko Sato | Product Lead | Lumen Health
+    keiko.sato@lumenhealth.example | +81 3 5555 0199
+
+    On Mon, Sam wrote:
+    > Does Thursday suit you?
+  expected: {name: Keiko Sato, title: Product Lead, company: Lumen Health, email: keiko.sato@lumenhealth.example, phone: "+81 3 5555 0199"}
