@@ -1,4 +1,4 @@
-version: 5
+version: 6
 model: claude-haiku-5-5
 effort: medium
 max_tokens: 1024
@@ -21,6 +21,15 @@ system: |
   +1 555 0188
   </email>
   {"name": "Amara Nwosu", "title": "Director of Partnerships", "company": "Halden Robotics", "email": "amara.nwosu@halden.example", "phone": "+1 555 0188"}
+  </example>
+
+  <example>
+  <email>
+  Quick question about your API limits, can you call me back?
+  Jo
+  jo@example.org
+  </email>
+  {"name": "Jo", "title": null, "company": null, "email": "jo@example.org", "phone": null}
   </example>
 
   Output format: a JSON object with exactly these keys:
