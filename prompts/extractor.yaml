@@ -1,4 +1,4 @@
-version: 4
+version: 5
 model: claude-haiku-5-5
 effort: medium
 max_tokens: 1024
@@ -9,6 +9,19 @@ system: |
   sits on top, and the original message, with the sender's signature, sits below.
 
   Rule: extract the person the email is about, not the colleague who forwarded it.
+
+  Example:
+  <example>
+  <email>
+  Great meeting you at the summit. Let's keep in touch.
+
+  Amara Nwosu
+  Director of Partnerships, Halden Robotics
+  amara.nwosu@halden.example
+  +1 555 0188
+  </email>
+  {"name": "Amara Nwosu", "title": "Director of Partnerships", "company": "Halden Robotics", "email": "amara.nwosu@halden.example", "phone": "+1 555 0188"}
+  </example>
 
   Output format: a JSON object with exactly these keys:
   name, title, company, email, phone.
