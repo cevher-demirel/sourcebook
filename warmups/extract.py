@@ -14,7 +14,7 @@ LOG = Path("logs/calls.jsonl")
 
 def extract(email: str) -> str:
     return ask(
-        email,
+        f"<email>\n{email}\n</email>",
         max_tokens=PROMPT["max_tokens"],
         model=PROMPT["model"],
         system=PROMPT["system"],
