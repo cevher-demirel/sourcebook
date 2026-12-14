@@ -52,3 +52,7 @@
     On Mon, Sam wrote:
     > Does Thursday suit you?
   expected: {name: Keiko Sato, title: Product Lead, company: Lumen Health, email: keiko.sato@lumenhealth.example, phone: "+81 3 5555 0199"}
+
+- id: empty
+  email: ""
+  expected: {name: null, title: null, company: null, email: null, phone: null}
