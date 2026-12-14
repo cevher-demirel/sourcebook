@@ -1,6 +1,13 @@
-"""Messy signatures in, validated Contact records out."""
+"""Messy signatures in, validated Contact records out, with flags for what code can check."""
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
 from llm.client import ask
 from warmups.contact import PROMPT, Contact, settings
+
+MIN_PHONE_DIGITS = 7
+FLAGS = Path("logs/flags.jsonl")
 
 SIGNATURES = {
     "no phone": """Thanks, talk soon.
@@ -55,10 +62,35 @@ def extract(email: str) -> Contact:
     return Contact.model_validate_json(reply)
 
 
+def check(contact: Contact) -> list[tuple[str, str]]:
+    """Flag fields that can't be right. Flags only, never fixes."""
+    flags = []
+    if contact.email is not None:
+        domain = contact.email.partition("@")[2]
+        if contact.email.count("@") != 1 or "." not in domain:
+            flags.append(("email", "needs one @ and a dotted domain"))
+    if contact.phone is not None:
+        digits = sum(ch.isdigit() for ch in contact.phone)
+        if digits < MIN_PHONE_DIGITS:
+            flags.append(("phone", f"{digits} digits, needs at least {MIN_PHONE_DIGITS}"))
+    return flags
+
+
+def log_flag(label: str, field: str, value: str | None, why: str) -> None:
+    FLAGS.parent.mkdir(exist_ok=True)
+    row = {"ts": datetime.now(UTC).isoformat(), "input": label, "field": field, "value": value, "why": why}
+    with FLAGS.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+
+
 def main() -> None:
     for label, email in SIGNATURES.items():
         print(f"\n--- {label} ---")
-        print(extract(email))
+        contact = extract(email)
+        print(contact)
+        for field, why in check(contact):
+            print(f"  FLAG {field}: {why}")
+            log_flag(label, field, getattr(contact, field), why)
 
 
 if __name__ == "__main__":
