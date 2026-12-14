@@ -5,6 +5,7 @@ from pathlib import Path
 import yaml
 
 from llm.client import ask
+from warmups.contact import settings
 
 PROMPT = yaml.safe_load(Path("prompts/extractor.yaml").read_text(encoding="utf-8"))
 TRIALS = yaml.safe_load(Path("warmups/trials.yaml").read_text(encoding="utf-8"))
@@ -17,8 +18,7 @@ def extract(email: str) -> str:
         f"<email>\n{email}\n</email>",
         max_tokens=PROMPT["max_tokens"],
         model=PROMPT["model"],
-        system=PROMPT["system"],
-        output_config={"effort": PROMPT["effort"]},
+        **settings(),
     )
 
 
