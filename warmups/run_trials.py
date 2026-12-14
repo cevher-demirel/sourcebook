@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from llm.client import ask
+from llm.client import NoText, ask
 from warmups.contact import settings
 
 PROMPT = yaml.safe_load(Path("prompts/extractor.yaml").read_text(encoding="utf-8"))
@@ -34,7 +34,11 @@ def parse(reply: str) -> dict | None:
 def score(trial: dict) -> tuple[int, int]:
     parses = matches = 0
     for _ in range(RUNS):
-        record = parse(extract(trial["email"]))
+        try:
+            record = parse(extract(trial["email"]))
+        except NoText as e:
+            print(f"  no usable answer: {e.reason}")
+            record = None
         if record is not None:
             parses += 1
             matches += record == trial["expected"]
