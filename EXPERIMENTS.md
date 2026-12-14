@@ -109,3 +109,57 @@ The first attempt used max_tokens=400: request 3 (266 in) stopped at 400 tokens 
 - Cost per call, from the log: tokens in 19–20 (old) vs 118–119 (new, pass 1) and 129–130 (new, pass 2); tokens out 68–94 (old) vs 95–145 (new).
 - Not measured: whether sentence two really says why the term matters, and whether "no analogies" held. No check covers them.
 - Five runs per term and prompt, one model. Observations, not rates.
+
+## Day 9: contact extractor, prompt versions
+
+- Prompt file: `prompts/extractor.yaml` (one commit per version). Runner: `uv run python -m warmups.extract`.
+- Trial set: 5 invented emails (`warmups/trials.yaml`), expected records written before any run. 5 runs per email, 25 calls per version.
+- Parsed: the whole reply is one JSON object. Matched: the record equals the expected one, field for field.
+- Model: claude-haiku-5-5, run on 2026-12-11 (v1–v7) and 2026-12-14 (v8)
+
+| Version | What changed | Parsed /25 | Matched /25 | Tokens in (tidy) | Output tokens | Thinking tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| v1 | baseline | 0 | 0 | 209 | 4920 | 2893 | 29.9 |
+| v2 | "a program reads your reply, so..." | 25 | 15 | 249 | 4127 | 2489 | 26.2 |
+| tags | email wrapped in `<email>` tags | 25 | 15 | 257 | 3702 | 2061 | 23.6 |
+| v3 | data, not instructions | 25 | 15 | 294 | 1878 | 236 | 18.3 |
+| v4 | + the reason | 25 | 20 | 339 | 1863 | 185 | 15.3 |
+| v5 | one example (all fields filled) | 25 | 17 | 498 | 3198 | 1553 | 23.5 |
+| v6 | second example, with nulls | 25 | 25 | 579 | 1782 | 147 | 15.1 |
+| v7 | missing field is null, + reason | 25 | 25 | 621 | 2312 | 677 | 18.1 |
+| v8 | effort low | 25 | 25 | 621 | 1635 | 0 | 16.5 |
+
+### What the runs show
+- v1: every reply was wrapped in a ```` ```json ```` fence, so nothing parsed.
+- v2: forward returned `"phone": null` in every run: the model followed Lena's note to Sam. first-name returned "Priya Raman" and "Northwind Tools", worked out from the email address.
+- Tags alone: no change, run twice (15/25 both times).
+- v3, the bare rule: forward still 0/5. Thinking fell from 2061 to 236 tokens, and first-name now gave the guessed record with no thinking.
+- v4, the same rule with its reason: forward 5/5.
+- v5: no-phone broke (5/5 to 0/5): `"phone": ""` instead of `null`, the shape of the example's phone. first-name 2/5.
+- v6: 25/25. The second example (Jo) has the same shape as Priya's email, so first-name may be copying it rather than following a rule.
+- v7: no change in score; kept so the rule covers emails unlike Jo's. Costs 42 more input tokens per call.
+- Prompt cost: tidy's input grew from 209 to 621 tokens (about 3x), paid on every call.
+- Forward email, thinking vs result: v2–v3 (no reason in the rule): 24 runs, 11 with thinking, phone null in all 24. v4–v8 (rule with its reason): 30 runs, 10 with thinking, phone right in all 30. The rule decided the result, not the thinking.
+
+### Effort: medium vs low (v8)
+- Rule written before the run: low stays only if no email does worse than at medium.
+- Low, run twice: 25/25 both times, 0 thinking tokens, 1635 output tokens both times (16.5 s, 17.9 s). Medium (v7): 25/25, 2312 output tokens, 677 thinking.
+- Decision: effort low. 30% fewer output tokens at the same score. The recording found the opposite (forward 0/5 at low), so this holds for this model and these five emails only.
+
+## Day 9: think step by step vs effort
+
+- Question: context budget (2,000 − 312 − 3 × 287 − 296), answer 531, worked out by hand first.
+- Script: `uv run python -m warmups.reasoning`, max_tokens=2000, no system prompt. Run on 2026-12-14.
+- Right: "531" appears in the reply. Number only: the reply is exactly "531".
+
+| Wording | Effort | Right /5 | Number only /5 | Median out | Median thinking |
+|---|---|---|---|---|---|
+| plain ("Reply with the number only.") | low | 5 | 0 | 63 | 0 |
+| plain ("Reply with the number only.") | high | 5 | 5 | 68 | 65 |
+| step by step ("Think step by step.") | low | 5 | 0 | 157 | 0 |
+| step by step ("Think step by step.") | high | 5 | 0 | 206 | 65 |
+
+- All 20 replies were right. Neither the wording nor the effort changed the answer.
+- Only plain + high gave the bare number. At low effort there was no thinking, and the working went into the reply even when told "number only".
+- Step by step + high paid twice: 65 thinking tokens, then the steps written out again (206 out, 3x the plain answer).
+- Five runs per row, one question: observations, not rates.
