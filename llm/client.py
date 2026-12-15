@@ -1,9 +1,10 @@
-"""One home for every model call: retries, one time budget, and a log row for every attempt."""
+"""One home for every model call: retries, one time budget, cost, and a log row for every attempt."""
 import json
 import os
 import random
 import time
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import anthropic
@@ -21,6 +22,10 @@ BUDGET_S = 45.0
 MIN_USEFUL_S = 5.0
 RETRYABLE_STATUS = {408, 409, 429}
 
+PRICES_PER_MTOK = {
+    "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
+}
+
 
 class NoText(Exception):
     """The model gave no usable answer: "refusal", "max_tokens" or "empty".
@@ -31,6 +36,15 @@ class NoText(Exception):
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Decimal | None:
+    """The price of one call in dollars, or None when the model's price isn't in the table."""
+    price = PRICES_PER_MTOK.get(model)
+    if price is None:
+        return None
+    input_price, output_price = price
+    return (input_tokens * input_price + output_tokens * output_price) / Decimal(1_000_000)
 
 
 def retryable(exc: Exception) -> bool:
@@ -97,7 +111,9 @@ def send(messages: list[dict], max_tokens: int = 400, model: str | None = None, 
     request = {"model": model or MODEL, "max_tokens": max_tokens, "messages": messages, **options}
     resp, attempt, latency = create(request)
     log_call(resp, latency, request, attempt)
-    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
+    cost = cost_usd(resp.model, resp.usage.input_tokens, resp.usage.output_tokens)
+    shown = f"${cost:f}" if cost is not None else "unknown"
+    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens} cost={shown}")
     return resp
 
 
@@ -144,6 +160,7 @@ def write_row(row: dict) -> None:
 
 
 def log_call(resp, latency: float, request: dict, attempt: int) -> None:
+    cost = cost_usd(resp.model, resp.usage.input_tokens, resp.usage.output_tokens)
     write_row(
         {
             "ts": datetime.now(UTC).isoformat(),
@@ -157,6 +174,7 @@ def log_call(resp, latency: float, request: dict, attempt: int) -> None:
             "thinking_tokens": getattr(getattr(resp.usage, "output_tokens_details", None), "thinking_tokens", None),
             "block_types": [b.type for b in resp.content],
             "latency_s": round(latency, 3),
+            "cost_usd": f"{cost:f}" if cost is not None else None,
         }
     )
 

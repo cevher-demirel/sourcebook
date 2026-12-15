@@ -52,6 +52,7 @@ for trial in TRIALS:
     print(f"{trial['id']:>10}: parses {p}/{RUNS}, matches {m}/{RUNS}")
 
 rows = [json.loads(line) for line in LOG.read_text(encoding="utf-8").splitlines()[start:]]
+rows = [r for r in rows if r.get("ok", True)]
 out = sum(r["output_tokens"] for r in rows)
 thinking = sum(r.get("thinking_tokens") or 0 for r in rows)
 secs = sum(r["latency_s"] for r in rows)
