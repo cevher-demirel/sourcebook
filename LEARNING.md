@@ -172,6 +172,15 @@ Both have the same context window and max output, so the difference is speed, pr
 - A tool's description is a prompt. Saying when not to use it took needless lookups from 5/5 to 0/5 without touching the code.
 - "Not found" is an answer, not a crash. Returning it with `is_error` let the model say it didn't know.
 
+### Day 12
+
+**When a call fails:**
+
+- The status code decides. A 404 is my mistake and will fail again, so it is raised at once; a 429, a 529 or no answer at all is worth another try.
+- Retries inside retries multiply. One question became 12 requests (my 4 attempts x the SDK's 3) until `max_retries=0` left my loop in charge.
+- The user feels the total wait, not each attempt. A 45-second budget stopped a dead address at about 41 seconds; separate timeouts could have added up to 87.
+- Unknown is not zero. A model without a price logs no cost, because $0 would say the call was free.
+
 ## Week 3 · v0.3 · RAG
 
 **What I built:**

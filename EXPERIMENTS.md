@@ -227,3 +227,44 @@ The first attempt used max_tokens=400: request 3 (266 in) stopped at 400 tokens 
 ### Limits
 - Three emails, five runs each, one model: evidence, not proof. Rerun `tool_trials` whenever the description changes.
 - `strict: True` was added after these counts; no run so far sent an input that did not fit.
+
+## Day 12: retries, a time budget and the cost of a call
+
+- One small question through `llm/client.py` (`warmups/one_call.py`), model claude-haiku-5-5, run on 2026-12-15.
+- Failures came from a local stub server that returns one chosen status and counts requests (`warmups/stub_server.py`), an address that never answers (`http://10.255.255.1`), and a wrong model name.
+
+### How many requests does one call become? (stub answering 529)
+| Client | Attempts in my code | Requests the server counted | Waits (s) |
+|---|---|---|---|
+| No retry code, SDK default | 1 | 3 | not shown |
+| My loop, SDK retries still on | 4 | 12 | 1.4, 2.2, 4.4 |
+| My loop, `max_retries=0` | 4 | 4 | 1.1, 2.0, 4.1 |
+
+- Two retry layers multiply: 4 attempts x 3 SDK requests = 12.
+- 429 with `retry-after: 2`: 4 requests, waits of exactly 2.0, 2.0 and 2.0 s. The server's number replaces the backoff.
+
+### When does it stop?
+| Failure | Attempts | What happened |
+|---|---|---|
+| 404, wrong model name | 1 | raised at once (0.6 s), no retry |
+| Address that never answers | 2 of 4 allowed | 20.0 s + 1.4 s wait + 20.0 s, then "no time for another try" |
+
+- Without a total budget, four 20 s attempts plus waits of about 1, 2 and 4 s could take about 87 s. The 45 s budget stopped this one at about 41 s.
+- Every failed attempt now has its own log row: attempt, status, error, retrying.
+
+### What does a call cost?
+- One short question: 20 tokens in, 48 out = $0.000026. Output is 92% of it.
+- Prices used: $0.10 in and $0.50 out per million tokens, for prompts up to 100,000 tokens (checked 2026-12-15).
+- Day 11's two tool descriptions, priced:
+
+| Description | Right decisions | Input tokens | Output tokens | Cost |
+|---|---|---|---|---|
+| 1 sentence | 10/15 | 15720 | 2482 | $0.002813 |
+| 3 sentences | 15/15 | 14150 | 2475 | $0.0026525 |
+
+- The longer description cost 6% less, all but a sliver of it from fewer input tokens. The clear win is accuracy, not price.
+
+### Limits
+- One run per failure case, and one run per description: the 6% could change on a rerun.
+- The price table holds one model and the lower price tier. Other models log `cost_usd: null`; a prompt over 100,000 tokens would be priced too low.
+- An attempt that times out has no token counts, so its cost is not known.
