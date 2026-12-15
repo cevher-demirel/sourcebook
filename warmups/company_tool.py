@@ -24,6 +24,7 @@ def lookup_company(domain: str) -> dict:
 
 TOOL = {
     "name": "lookup_company",
+    "strict": True,
     "description": (
         "Looks up the company registered for an email domain in our customer list. "
         "Use it when an email gives an address but never names the sender's company. "
