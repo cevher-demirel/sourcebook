@@ -26,6 +26,21 @@ class NoText(Exception):
         self.reason = reason
 
 
+def send(messages: list[dict], max_tokens: int = 400, model: str | None = None, **options):
+    """Make the call, log it, print the status line, and return the whole response."""
+    start = time.perf_counter()
+    resp = client.messages.create(
+        model=model or MODEL,
+        max_tokens=max_tokens,
+        messages=messages,
+        **options,
+    )
+    latency = time.perf_counter() - start
+    log_call(resp, latency, {"max_tokens": max_tokens, "n_messages": len(messages), **options})
+    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
+    return resp
+
+
 def chat(
     messages: list[dict],
     max_tokens: int = 400,
@@ -38,18 +53,7 @@ def chat(
     Strict by default: a cut-off or refused answer raises NoText. Pass strict=False
     to get cut-off text on purpose. An empty answer always raises.
     """
-    start = time.perf_counter()
-    resp = client.messages.create(
-        model=model or MODEL,
-        max_tokens=max_tokens,
-        messages=messages,
-        **options,
-    )
-    latency = time.perf_counter() - start
-    log_call(resp, latency, {"max_tokens": max_tokens, "n_messages": len(messages), **options})
-
-    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
-
+    resp = send(messages, max_tokens=max_tokens, model=model, **options)
     if strict and resp.stop_reason in ("refusal", "max_tokens"):
         raise NoText(resp.stop_reason)
     text = "".join(b.text for b in resp.content if b.type == "text")
