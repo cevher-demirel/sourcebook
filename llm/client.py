@@ -1,4 +1,4 @@
-"""One home for every model call: retries, and a log row for every attempt."""
+"""One home for every model call: retries, one time budget, and a log row for every attempt."""
 import json
 import os
 import random
@@ -16,6 +16,9 @@ MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
 client = anthropic.Anthropic(max_retries=0)
 
 MAX_ATTEMPTS = 4
+ATTEMPT_TIMEOUT_S = 20.0
+BUDGET_S = 45.0
+MIN_USEFUL_S = 5.0
 RETRYABLE_STATUS = {408, 409, 429}
 
 
@@ -60,19 +63,28 @@ def describe(exc: Exception) -> str:
 
 
 def create(request: dict):
-    """Try the call up to MAX_ATTEMPTS times. Returns the response, the attempt number and its latency."""
+    """Try the call until it works, the attempts run out, or the time budget does.
+
+    Returns the response, the attempt number and its latency.
+    """
+    deadline = time.monotonic() + BUDGET_S
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        timeout = min(ATTEMPT_TIMEOUT_S, deadline - time.monotonic())
         start = time.perf_counter()
         try:
-            resp = client.messages.create(**request)
+            resp = client.with_options(timeout=timeout).messages.create(**request)
         except anthropic.APIError as exc:
             latency = time.perf_counter() - start
-            retrying = retryable(exc) and attempt < MAX_ATTEMPTS
-            log_failure(exc, latency, request, attempt, retrying)
-            if not retrying:
+            if not retryable(exc) or attempt == MAX_ATTEMPTS:
+                log_failure(exc, latency, request, attempt, retrying=False)
                 raise
             asked = retry_after(exc)
             wait = asked if asked is not None else backoff(attempt)
+            if deadline - time.monotonic() - wait < MIN_USEFUL_S:
+                log_failure(exc, latency, request, attempt, retrying=False)
+                print(f"attempt {attempt} failed ({describe(exc)}); no time for another try, giving up")
+                raise
+            log_failure(exc, latency, request, attempt, retrying=True)
             print(f"attempt {attempt} failed ({describe(exc)}); waiting {wait:.1f}s")
             time.sleep(wait)
         else:
