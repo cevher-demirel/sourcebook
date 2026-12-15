@@ -164,6 +164,14 @@ Both have the same context window and max output, so the difference is speed, pr
 - Valid isn't right. Greta's extension and Mateo's comma both passed validation; only my own checks flagged them, and only the answer key can say the right person was picked.
 - Every field needs a way to say "nothing". Without `None`, the model wrote someone else's phone number into an empty field.
 
+### Day 11
+
+**Tool calling:**
+
+- The model never runs my function. It writes a request, my code runs it, and I send the result back with the same id.
+- A tool's description is a prompt. Saying when not to use it took needless lookups from 5/5 to 0/5 without touching the code.
+- "Not found" is an answer, not a crash. Returning it with `is_error` let the model say it didn't know.
+
 ## Week 3 · v0.3 · RAG
 
 **What I built:**

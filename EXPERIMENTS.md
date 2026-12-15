@@ -197,3 +197,33 @@ The first attempt used max_tokens=400: request 3 (266 in) stopped at 400 tokens 
 ### Limits
 - Five runs per trial, one model: observations, not rates.
 - 35/35 says the trials pass, not that every email will. The thread is a single labelled example.
+
+## Day 11: tool calling, one round trip by hand
+
+- Tool: `lookup_company(domain)` in `warmups/company_tool.py`, reading `warmups/customers.csv` (5 invented companies).
+- Question: "Which company does the sender of this email work for?", asked about 3 invented emails.
+- Model: claude-haiku-5-5, default effort, max_tokens=1024, run on 2026-12-15.
+
+| Email | What it tests | Should the tool be called? |
+|---|---|---|
+| marcus | only a domain, and it is in the list | yes |
+| priya | only a domain, and it is not in the list | yes |
+| farah | the signature names the company | no |
+
+### When is the tool called? (`uv run python -m warmups.tool_trials`, 5 runs per email)
+| Description | marcus called | priya called | farah called | Right decisions | Calls | Input tokens | Output tokens | Thinking tokens | Seconds |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 sentence: what it does | 5/5 | 5/5 | 5/5 | 10/15 | 30 | 15720 | 2482 | 341 | 22.0 |
+| 3 sentences: + when to use it, when not to | 5/5 | 5/5 | 0/5 | 15/15 | 25 | 14150 | 2475 | 815 | 20.0 |
+
+- Only the description changed between the two rows: no function, schema or logic.
+- The longer description costs 32 more input tokens per call; five calls fewer brought total input down 10%.
+- Output stayed level, with more of it thinking: every first call in the second run thought before deciding (31-87 tokens).
+
+### What broke on the way
+- Appending only the reply's text before sending the tool result: 400, "each `tool_result` block must have a corresponding `tool_use` block in the previous message". Fixed by appending `resp.content` unchanged.
+- Unknown domain (priya): `KeyError` ended the script with the model still waiting. Now the lookup returns `ok: false` with a reason, sent with `is_error`, and the model says it could not determine the company.
+
+### Limits
+- Three emails, five runs each, one model: evidence, not proof. Rerun `tool_trials` whenever the description changes.
+- `strict: True` was added after these counts; no run so far sent an input that did not fit.
