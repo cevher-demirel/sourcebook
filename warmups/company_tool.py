@@ -24,7 +24,11 @@ def lookup_company(domain: str) -> dict:
 
 TOOL = {
     "name": "lookup_company",
-    "description": "Looks up the company registered for an email domain in our customer list.",
+    "description": (
+        "Looks up the company registered for an email domain in our customer list. "
+        "Use it when an email gives an address but never names the sender's company. "
+        "Don't use it when the text already names the company."
+    ),
     "input_schema": {
         "type": "object",
         "properties": {
