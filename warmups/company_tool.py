@@ -1,5 +1,6 @@
 """Let the model ask your code which company an email domain belongs to."""
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -9,11 +10,16 @@ CUSTOMERS = Path("warmups/customers.csv")
 MAX_TOKENS = 1024
 
 
-def lookup_company(domain: str) -> str:
-    """Return the company on file for an email domain."""
+def lookup_company(domain: str) -> dict:
+    """Return the company on file, or say clearly that there isn't one."""
     with CUSTOMERS.open(encoding="utf-8", newline="") as f:
         table = {row["domain"]: row["company"] for row in csv.DictReader(f)}
-    return table[domain]
+    if domain in table:
+        return {"ok": True, "company": table[domain]}
+    return {
+        "ok": False,
+        "reason": f"No company on file for {domain}. The customer list has no entry for this domain.",
+    }
 
 
 TOOL = {
@@ -55,8 +61,13 @@ def question(name: str) -> str:
 
 def answer(block) -> dict:
     """Run the tool the model asked for, and wrap the result with its ticket number."""
-    company = lookup_company(**block.input)
-    return {"type": "tool_result", "tool_use_id": block.id, "content": company}
+    found = lookup_company(**block.input)
+    return {
+        "type": "tool_result",
+        "tool_use_id": block.id,
+        "content": json.dumps(found),
+        "is_error": not found["ok"],
+    }
 
 
 def ask_with_tool(name: str) -> list[dict]:
