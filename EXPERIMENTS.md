@@ -163,3 +163,37 @@ The first attempt used max_tokens=400: request 3 (266 in) stopped at 400 tokens 
 - Only plain + high gave the bare number. At low effort there was no thinking, and the working went into the reply even when told "number only".
 - Step by step + high paid twice: 65 thinking tokens, then the steps written out again (206 out, 3x the plain answer).
 - Five runs per row, one question: observations, not rates.
+
+## Day 10: from a requested shape to a schema
+
+- Schema: `Contact` in `warmups/contact.py` (five fields, each `str | None`, no defaults, extra keys forbidden), sent as `output_config.format` on every call.
+- Runner: `uv run python -m warmups.run_trials`, 5 runs per trial. Model: claude-haiku-5-5, effort low, run on 2026-12-14.
+
+### The schema, step by step
+| Run | Trials | Parsed | Matched | Tokens in (tidy) | Tokens in (empty) | Output tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| v8, no schema, + empty email | 6 | 30/30 | 30/30 | 621 | 542 | 1780 | 20.4 |
+| v8 + schema | 6 | 30/30 | 30/30 | 1117 | 1038 | 1780 | 34.0 |
+| v9: format sentence removed | 6 | 30/30 | 30/30 | 1077 | 998 | 1780 | 40.4 |
+| v9 + thread trial | 7 | 35/35 | 35/35 | 1077 | 998 | 3118 | 40.4 |
+
+- Empty email: 5/5 before the schema (five nulls, 29 tokens out). The recording got 0/5 here; on this prompt the request already held.
+- First schema call: rejected with 400, "additionalProperties must be explicitly set to false". Fixed with `extra="forbid"`.
+- Cost of the schema: +496 input tokens on every call, the same output. Removing the format sentence the schema replaced saved 40.
+- Thread: 5/5 Marcus. The only trial that thought at effort low (176–260 thinking tokens per run, all 1083 in that run).
+
+### Taking "nothing" away (plain `str`, then restored)
+- 30/30 parsed; first-name, no-phone and empty fell to 0/5 matched.
+- no-phone, 3 replies: `"+1 555 0188"` (the phone from the prompt's example, someone else's number), `""`, `"+0"`.
+- empty, 3 replies: all `""` twice; once `",null,"` inside every string.
+- Every field needs an honest way to say "not there". Without one, the model fills the type, including with copied data.
+
+### Extract: five messy signatures (`uv run python -m warmups.extract`)
+- All 5 validated; "no phone" came back with `phone=None`.
+- Valid but questionable: Greta's phone `ext. 4417`, Mateo's email `quillcraft,example`, Ingrid's two numbers (mobile in run 1, office in runs 2 and 3, nothing in the prompt says which).
+- `check` flags: Greta's phone (4 digits, needs 7) and Mateo's email, in both runs. Logged to `logs/flags.jsonl`. No flag for Ingrid.
+- max_tokens=40: stop reason `max_tokens`, and the client raised `NoText: max_tokens` before any parsing. The recording's client passed the cut-off reply on and the validator failed with "EOF while parsing".
+
+### Limits
+- Five runs per trial, one model: observations, not rates.
+- 35/35 says the trials pass, not that every email will. The thread is a single labelled example.
