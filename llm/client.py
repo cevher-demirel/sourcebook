@@ -1,6 +1,7 @@
-"""One home for every model call. Each call is logged to logs/calls.jsonl."""
+"""One home for every model call: retries, and a log row for every attempt."""
 import json
 import os
+import random
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,7 +13,10 @@ load_dotenv()
 
 LOG_FILE = Path("logs") / "calls.jsonl"
 MODEL = os.getenv("LLM_MODEL", "claude-haiku-5-5")
-client = anthropic.Anthropic()
+client = anthropic.Anthropic(max_retries=0)
+
+MAX_ATTEMPTS = 4
+RETRYABLE_STATUS = {408, 409, 429}
 
 
 class NoText(Exception):
@@ -26,17 +30,61 @@ class NoText(Exception):
         self.reason = reason
 
 
+def retryable(exc: Exception) -> bool:
+    """Decide by status code; no answer at all (timeout, dropped connection) is worth another try."""
+    status = getattr(exc, "status_code", None)
+    if status is not None:
+        return status in RETRYABLE_STATUS or status >= 500
+    return isinstance(exc, anthropic.APIConnectionError)
+
+
+def retry_after(exc: Exception) -> float | None:
+    """The wait the server asked for, in seconds, if it named one."""
+    response = getattr(exc, "response", None)
+    if response is None:
+        return None
+    try:
+        return float(response.headers.get("retry-after", ""))
+    except ValueError:
+        return None
+
+
+def backoff(attempt: int) -> float:
+    """About 1, 2, 4 seconds, plus a little randomness so clients don't all return at once."""
+    return 2 ** (attempt - 1) + random.uniform(0, 0.5)
+
+
+def describe(exc: Exception) -> str:
+    status = getattr(exc, "status_code", None)
+    return f"{status} {type(exc).__name__}" if status is not None else type(exc).__name__
+
+
+def create(request: dict):
+    """Try the call up to MAX_ATTEMPTS times. Returns the response, the attempt number and its latency."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        start = time.perf_counter()
+        try:
+            resp = client.messages.create(**request)
+        except anthropic.APIError as exc:
+            latency = time.perf_counter() - start
+            retrying = retryable(exc) and attempt < MAX_ATTEMPTS
+            log_failure(exc, latency, request, attempt, retrying)
+            if not retrying:
+                raise
+            asked = retry_after(exc)
+            wait = asked if asked is not None else backoff(attempt)
+            print(f"attempt {attempt} failed ({describe(exc)}); waiting {wait:.1f}s")
+            time.sleep(wait)
+        else:
+            return resp, attempt, time.perf_counter() - start
+    raise RuntimeError("unreachable")
+
+
 def send(messages: list[dict], max_tokens: int = 400, model: str | None = None, **options):
     """Make the call, log it, print the status line, and return the whole response."""
-    start = time.perf_counter()
-    resp = client.messages.create(
-        model=model or MODEL,
-        max_tokens=max_tokens,
-        messages=messages,
-        **options,
-    )
-    latency = time.perf_counter() - start
-    log_call(resp, latency, {"max_tokens": max_tokens, "n_messages": len(messages), **options})
+    request = {"model": model or MODEL, "max_tokens": max_tokens, "messages": messages, **options}
+    resp, attempt, latency = create(request)
+    log_call(resp, latency, request, attempt)
     print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
     return resp
 
@@ -72,18 +120,47 @@ def ask(prompt: str, max_tokens: int = 400, strict: bool = True, **options) -> s
     )
 
 
-def log_call(resp, latency: float, settings: dict) -> None:
+def settings_of(request: dict) -> dict:
+    options = {k: v for k, v in request.items() if k not in ("model", "messages")}
+    return {**options, "n_messages": len(request["messages"])}
+
+
+def write_row(row: dict) -> None:
     LOG_FILE.parent.mkdir(exist_ok=True)
-    row = {
-        "ts": datetime.now(UTC).isoformat(),
-        "model": resp.model,
-        "settings": settings,
-        "stop_reason": resp.stop_reason,
-        "input_tokens": resp.usage.input_tokens,
-        "output_tokens": resp.usage.output_tokens,
-        "thinking_tokens": getattr(getattr(resp.usage, "output_tokens_details", None), "thinking_tokens", None),
-        "block_types": [b.type for b in resp.content],
-        "latency_s": round(latency, 3),
-    }
     with LOG_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
+
+
+def log_call(resp, latency: float, request: dict, attempt: int) -> None:
+    write_row(
+        {
+            "ts": datetime.now(UTC).isoformat(),
+            "ok": True,
+            "model": resp.model,
+            "settings": settings_of(request),
+            "attempt": attempt,
+            "stop_reason": resp.stop_reason,
+            "input_tokens": resp.usage.input_tokens,
+            "output_tokens": resp.usage.output_tokens,
+            "thinking_tokens": getattr(getattr(resp.usage, "output_tokens_details", None), "thinking_tokens", None),
+            "block_types": [b.type for b in resp.content],
+            "latency_s": round(latency, 3),
+        }
+    )
+
+
+def log_failure(exc: Exception, latency: float, request: dict, attempt: int, retrying: bool) -> None:
+    write_row(
+        {
+            "ts": datetime.now(UTC).isoformat(),
+            "ok": False,
+            "model": request["model"],
+            "settings": settings_of(request),
+            "attempt": attempt,
+            "status": getattr(exc, "status_code", None),
+            "error": type(exc).__name__,
+            "message": str(exc)[:300],
+            "latency_s": round(latency, 3),
+            "retrying": retrying,
+        }
+    )
