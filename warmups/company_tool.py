@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from llm.client import send
+from warmups.contact import PROMPT
 
 CUSTOMERS = Path("warmups/customers.csv")
 MAX_TOKENS = 1024
@@ -25,11 +26,7 @@ def lookup_company(domain: str) -> dict:
 TOOL = {
     "name": "lookup_company",
     "strict": True,
-    "description": (
-        "Looks up the company registered for an email domain in our customer list. "
-        "Use it when an email gives an address but never names the sender's company. "
-        "Don't use it when the text already names the company."
-    ),
+    "description": PROMPT["tool_description"],
     "input_schema": {
         "type": "object",
         "properties": {

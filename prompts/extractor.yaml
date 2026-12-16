@@ -1,4 +1,4 @@
-version: 9
+version: 10
 model: claude-haiku-5-5
 effort: low
 max_tokens: 1024
@@ -43,3 +43,11 @@ system: |
 
   Rule: a missing field is null. A name or company worked out from an email
   address is a guess, and the address book would keep it as a fact.
+tool_description: >-
+  Looks up the company registered for an email domain in our customer list.
+  Use it when an email gives an address but never names the sender's company.
+  Don't use it when the text already names the company.
+user_template: |-
+  <email>
+  {email}
+  </email>

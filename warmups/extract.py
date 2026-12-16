@@ -26,7 +26,7 @@ def read_email(args: list[str]) -> tuple[str, str]:
 
 def extract(email: str) -> Contact:
     """Send the email, answer the model's lookups, and return the record it finishes with."""
-    messages = [{"role": "user", "content": f"<email>\n{email}\n</email>"}]
+    messages = [{"role": "user", "content": PROMPT["user_template"].format(email=email)}]
     for _ in range(MAX_ROUNDS):
         resp = send(
             messages,

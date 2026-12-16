@@ -181,6 +181,15 @@ Both have the same context window and max output, so the difference is speed, pr
 - The user feels the total wait, not each attempt. A 45-second budget stopped a dead address at about 41 seconds; separate timeouts could have added up to 87.
 - Unknown is not zero. A model without a price logs no cost, because $0 would say the call was free.
 
+### Day 13
+
+**The extractor as a command:**
+
+- **Tool loop cap: 3 rounds.** Evidence: the log shows a lookup takes 2 calls (ask, then finish), so 3 leaves one spare. With the cap at 1, the command printed no record and exited with status 1. Worst case: 3 calls x the client's 45-second budget.
+- Results go to standard output, notes go to standard error. Before that, the status line landed in `record.json` above the record, and no program could have read the file as JSON.
+- A tool costs something even when nobody uses it. Farah's email went from 1048 to 1484 input tokens just by having the tool on offer; Marcus's lookup made his email about 2.4 times the price of hers.
+- Passing tests prove the shape, not the truth. The thread could come back as the wrong person and still pass.
+
 ## Week 3 · v0.3 · RAG
 
 **What I built:**

@@ -126,7 +126,7 @@ three lines to `LEARNING.md`.
 ```bash
 uv sync                               # install what pyproject.toml and uv.lock list
 uv add chromadb                       # add a dependency (you will on Day 17)
-uv run pytest -q                      # tests: offline, no key needed
+uv run pytest -q                      # tests: offline without a key; with one, 6 also call the model
 uv run ruff check .                   # lint; CI runs this and the tests
 uv run ruff format .                  # format
 uv run python -m warmups.hello_llm    # run modules from the repo root (Day 6)
