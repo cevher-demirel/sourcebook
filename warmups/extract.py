@@ -1,65 +1,48 @@
-"""Messy signatures in, validated Contact records out, with flags for what code can check."""
+"""One email in, from a file or standard input; one validated contact record out, as JSON."""
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from llm.client import ask
+from llm.client import send
+from warmups.company_tool import TOOL, answer
 from warmups.contact import PROMPT, Contact, settings
 
+MAX_ROUNDS = 3
 MIN_PHONE_DIGITS = 7
 FLAGS = Path("logs/flags.jsonl")
 
-SIGNATURES = {
-    "no phone": """Thanks, talk soon.
 
-Farah Aziz
-Customer Success Lead, Orbitline
-farah.aziz@orbitline.example""",
-    "extension only": """See you at the workshop.
+class NoRecord(Exception):
+    """The model never finished a record."""
 
-Greta Lindqvist
-Office Manager, Brennholt AB
-greta.lindqvist@brennholt.example
-ext. 4417""",
-    "typo in address": """Happy to help with the rollout.
 
-Mateo Rossi
-Solutions Architect, Quillcraft
-mateo.rossi@quillcraft,example
-+39 02 5555 0172""",
-    "two numbers": """Call whichever works.
-
-Ingrid Halvorsen
-Head of IT, Fjordline Data
-ingrid.halvorsen@fjordline.example
-Office: +47 21 55 50 10 | Mobile: +47 915 55 012""",
-    "forwarded thread": """Sam, please add Marcus to the CRM.
-Lena
-
----------- Forwarded message ----------
-From: Marcus Webb <marcus.webb@finchleygroup.example>
-
-Hi Lena, Chloe below is our old contact, but please deal with me from now on.
-Marcus
-
-> On Tue, Chloe Bennett wrote:
-> Looking forward to the renewal call.
->
-> Chloe Bennett
-> Account Director, Finchley Group
-> chloe.bennett@finchleygroup.example
-> +44 20 7946 0321""",
-}
+def read_email(args: list[str]) -> tuple[str, str]:
+    """The email and a label for it: from the file named on the command line, or standard input."""
+    if args:
+        return args[0], Path(args[0]).read_text(encoding="utf-8")
+    return "stdin", sys.stdin.read()
 
 
 def extract(email: str) -> Contact:
-    reply = ask(
-        f"<email>\n{email}\n</email>",
-        max_tokens=PROMPT["max_tokens"],
-        model=PROMPT["model"],
-        **settings(),
-    )
-    return Contact.model_validate_json(reply)
+    """Send the email, answer the model's lookups, and return the record it finishes with."""
+    messages = [{"role": "user", "content": f"<email>\n{email}\n</email>"}]
+    for _ in range(MAX_ROUNDS):
+        resp = send(
+            messages,
+            max_tokens=PROMPT["max_tokens"],
+            model=PROMPT["model"],
+            tools=[TOOL],
+            **settings(),
+        )
+        if resp.stop_reason in ("max_tokens", "refusal"):
+            raise NoRecord(resp.stop_reason)
+        if resp.stop_reason != "tool_use":
+            text = "".join(b.text for b in resp.content if b.type == "text")
+            return Contact.model_validate_json(text)
+        messages.append({"role": "assistant", "content": resp.content})
+        messages.append({"role": "user", "content": [answer(b) for b in resp.content if b.type == "tool_use"]})
+    raise NoRecord(f"still asking for a tool at the cap of {MAX_ROUNDS}")
 
 
 def check(contact: Contact) -> list[tuple[str, str]]:
@@ -84,13 +67,16 @@ def log_flag(label: str, field: str, value: str | None, why: str) -> None:
 
 
 def main() -> None:
-    for label, email in SIGNATURES.items():
-        print(f"\n--- {label} ---")
+    label, email = read_email(sys.argv[1:])
+    try:
         contact = extract(email)
-        print(contact)
-        for field, why in check(contact):
-            print(f"  FLAG {field}: {why}")
-            log_flag(label, field, getattr(contact, field), why)
+    except NoRecord as exc:
+        print(f"no record: {exc}", file=sys.stderr)
+        sys.exit(1)
+    for field, why in check(contact):
+        print(f"flag {field}: {why}", file=sys.stderr)
+        log_flag(label, field, getattr(contact, field), why)
+    print(contact.model_dump_json())
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 import json
 import os
 import random
+import sys
 import time
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -96,10 +97,10 @@ def create(request: dict):
             wait = asked if asked is not None else backoff(attempt)
             if deadline - time.monotonic() - wait < MIN_USEFUL_S:
                 log_failure(exc, latency, request, attempt, retrying=False)
-                print(f"attempt {attempt} failed ({describe(exc)}); no time for another try, giving up")
+                print(f"attempt {attempt} failed ({describe(exc)}); no time for another try, giving up", file=sys.stderr)
                 raise
             log_failure(exc, latency, request, attempt, retrying=True)
-            print(f"attempt {attempt} failed ({describe(exc)}); waiting {wait:.1f}s")
+            print(f"attempt {attempt} failed ({describe(exc)}); waiting {wait:.1f}s", file=sys.stderr)
             time.sleep(wait)
         else:
             return resp, attempt, time.perf_counter() - start
@@ -113,7 +114,7 @@ def send(messages: list[dict], max_tokens: int = 400, model: str | None = None, 
     log_call(resp, latency, request, attempt)
     cost = cost_usd(resp.model, resp.usage.input_tokens, resp.usage.output_tokens)
     shown = f"${cost:f}" if cost is not None else "unknown"
-    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens} cost={shown}")
+    print(f"[{resp.stop_reason}] in={resp.usage.input_tokens} out={resp.usage.output_tokens} cost={shown}", file=sys.stderr)
     return resp
 
 
@@ -173,6 +174,7 @@ def log_call(resp, latency: float, request: dict, attempt: int) -> None:
             "output_tokens": resp.usage.output_tokens,
             "thinking_tokens": getattr(getattr(resp.usage, "output_tokens_details", None), "thinking_tokens", None),
             "block_types": [b.type for b in resp.content],
+            "tools_called": [b.name for b in resp.content if b.type == "tool_use"],
             "latency_s": round(latency, 3),
             "cost_usd": f"{cost:f}" if cost is not None else None,
         }
