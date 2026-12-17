@@ -6,10 +6,9 @@ from pathlib import Path
 
 from llm.client import send
 from warmups.company_tool import TOOL, answer
-from warmups.contact import PROMPT, Contact, settings
+from warmups.contact import MIN_PHONE_DIGITS, PROMPT, Contact, settings
 
 MAX_ROUNDS = 3
-MIN_PHONE_DIGITS = 7
 FLAGS = Path("logs/flags.jsonl")
 
 

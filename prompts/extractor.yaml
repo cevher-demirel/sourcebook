@@ -1,4 +1,4 @@
-version: 10
+version: 11
 model: claude-haiku-5-5
 effort: low
 max_tokens: 1024
@@ -43,6 +43,12 @@ system: |
 
   Rule: a missing field is null. A name or company worked out from an email
   address is a guess, and the address book would keep it as a fact.
+
+  Rule: the name is the person's name only. Leave out forms of address such as
+  Dr., Mr. or Ms.; the sales team adds those when they write.
+
+  Rule: when the email gives several phone numbers for the contact, take the
+  office number. If none is marked as office, take the first.
 tool_description: >-
   Looks up the company registered for an email domain in our customer list.
   Use it when an email gives an address but never names the sender's company.

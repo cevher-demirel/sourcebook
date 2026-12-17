@@ -13,6 +13,28 @@ uv run python -m warmups.hello_llm
 Tested from a fresh clone on 2026-12-08.
 
 
+## Contact extractor: accuracy per field
+
+`uv run python -m warmups.accuracy` scores `warmups/extract.py` against 20 emails
+in `samples/`, each labeled by hand before any run (`warmups/labels.jsonl`).
+Model claude-haiku-5-5, effort low, run on 2026-12-17.
+
+| Field | First run (prompt v10) | After fixes (prompt v11) |
+|---|---|---|
+| name | 19/20 | 20/20 |
+| title | 19/20 | 20/20 |
+| company | 19/20 | 20/20 |
+| email | 20/20 | 20/20 |
+| phone | 19/20 | 20/20 |
+
+Each miss was fixed in one place: two labels (the thread's company, a title
+that includes the department), one validator (an extension alone is not a
+phone), one prompt rule (no "Dr." in the name; v11 also names the office
+number as the one to keep). One scoring run is 22 calls, about $0.0045.
+
+n = 20, so one email is 5 points; this can't tell 95% from 100%. The fixes
+were made against these same emails, so this is a best case.
+
 # Sourcebook starter
 
 The starting repo for the capstone in the [PixioLab AI Mentor](https://pixiolab.com)

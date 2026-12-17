@@ -2,8 +2,9 @@
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
+MIN_PHONE_DIGITS = 7
 PROMPT = yaml.safe_load(Path("prompts/extractor.yaml").read_text(encoding="utf-8"))
 
 
@@ -15,6 +16,14 @@ class Contact(BaseModel):
     company: str | None
     email: str | None
     phone: str | None
+
+    @field_validator("phone")
+    @classmethod
+    def drop_short_phone(cls, value: str | None) -> str | None:
+        """Too few digits to dial, such as an extension on its own, means no phone."""
+        if value is not None and sum(ch.isdigit() for ch in value) < MIN_PHONE_DIGITS:
+            return None
+        return value
 
 
 def settings() -> dict:

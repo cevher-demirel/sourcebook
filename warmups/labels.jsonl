@@ -1,0 +1,20 @@
+{"input": "samples/farah.txt", "name": "Farah Aziz", "title": "Customer Success Lead", "company": "Lanternworks", "email": "farah.aziz@lanternworks.example", "phone": null}
+{"input": "samples/marcus.txt", "name": "Marcus Lindahl", "title": null, "company": "Halden Marine Group", "email": "marcus.lindahl@hmg-shipping.example", "phone": null}
+{"input": "samples/farah-orbitline.txt", "name": "Farah Aziz", "title": "Customer Success Lead", "company": "Orbitline", "email": "farah.aziz@orbitline.example", "phone": null}
+{"input": "samples/greta.txt", "name": "Greta Lindqvist", "title": "Office Manager", "company": "Brennholt AB", "email": "greta.lindqvist@brennholt.example", "phone": null}
+{"input": "samples/mateo.txt", "name": "Mateo Rossi", "title": "Solutions Architect", "company": "Quillcraft", "email": "mateo.rossi@quillcraft,example", "phone": "+39 02 5555 0172"}
+{"input": "samples/ingrid.txt", "name": "Ingrid Halvorsen", "title": "Head of IT", "company": "Fjordline Data", "email": "ingrid.halvorsen@fjordline.example", "phone": "+47 21 55 50 10"}
+{"input": "samples/thread.txt", "name": "Marcus Webb", "title": null, "company": "Finchley Group", "email": "marcus.webb@finchleygroup.example", "phone": null}
+{"input": "samples/priya.txt", "name": "Priya Raman", "title": null, "company": null, "email": "priya.raman@northwindtools.example", "phone": null}
+{"input": "samples/payments.txt", "name": "Nadia Osei", "title": "Customer Success Lead, Payments", "company": null, "email": "nadia.osei.work@gmail.com", "phone": null}
+{"input": "samples/thanks.txt", "name": null, "title": null, "company": null, "email": null, "phone": null}
+{"input": "samples/invoice.txt", "name": "Leon Fischer", "title": "Accounts Assistant", "company": "Tidepool Analytics", "email": "leon.fischer@tidepool.example", "phone": null}
+{"input": "samples/fax.txt", "name": "Sofia Marino", "title": "Procurement Manager", "company": "Corvane Systems", "email": "sofia.marino@corvane.example", "phone": "+39 06 5555 0147"}
+{"input": "samples/assistant.txt", "name": "Helen Moreau", "title": "Chief Medical Officer", "company": "Brightwave Logistics", "email": "helen.moreau@brightwave.example", "phone": null}
+{"input": "samples/caps.txt", "name": "Amelia Grant", "title": "Senior Project Architect", "company": "Polaris Rail", "email": "amelia.grant@polarisrail.example", "phone": "+44 113 555 0164"}
+{"input": "samples/lowercase.txt", "name": "Kenji Watanabe", "title": "Structural Engineer", "company": "Quillcraft", "email": "kenji.watanabe@quillcraft.example", "phone": "+81 3 5555 0193"}
+{"input": "samples/oneline.txt", "name": "Dev Patel", "title": "Data Engineer", "company": "Corvane Systems", "email": "dev.patel@corvane.example", "phone": "+1 415 555 0148"}
+{"input": "samples/first-name.txt", "name": "Joe", "title": null, "company": "Brightwave Logistics", "email": "joe@brightwave.example", "phone": null}
+{"input": "samples/title-only.txt", "name": "Lucia Herrera", "title": "Independent Interior Designer", "company": null, "email": "lucia.herrera.studio@outlook.com", "phone": "+34 91 555 0126"}
+{"input": "samples/tel-mob.txt", "name": "Owen Clarke", "title": "Operations Lead", "company": "Tidepool Analytics", "email": "owen.clarke@tidepool.example", "phone": "+44 20 5555 0110"}
+{"input": "samples/ext-included.txt", "name": "Rita Okafor", "title": "Facilities Manager", "company": "Lanternworks", "email": "rita.okafor@lanternworks.example", "phone": "+1 312 555 0190 ext. 22"}
