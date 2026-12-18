@@ -129,11 +129,11 @@ Both have the same context window and max output, so the difference is speed, pr
 
 ## Week 2 · v0.2 · Prompts, schemas and tools
 
-**What I built:**
+**What I built:** a contact extractor that reads one email from a file or a pipe, can look up a company through a tool, returns one record checked against a schema, and is scored field by field against 20 emails I labeled by hand. Under it, a client that retries only what can fix itself, within one 45-second budget, and logs the cost of every call.
 
-**One decision + evidence:**
+**One decision + evidence:** fix each miss where it can be fixed for certain. An extension alone came back as a phone; counting digits is something code does right every time, so it became a validator with two free tests instead of another sentence in the prompt. The first run had 4 misses: two were my labels, one was code, one was the prompt. After the fixes every field scored 20/20 (n = 20, a best case).
 
-**One thing that broke:**
+**One thing that broke:** retries multiplied. My loop tried 4 times and the SDK retried 3 times inside each attempt, so one question became 12 requests to a server that was already failing. `max_retries=0` brought it down to 4.
 
 ### Day 8
 
@@ -189,6 +189,15 @@ Both have the same context window and max output, so the difference is speed, pr
 - Results go to standard output, notes go to standard error. Before that, the status line landed in `record.json` above the record, and no program could have read the file as JSON.
 - A tool costs something even when nobody uses it. Farah's email went from 1048 to 1484 input tokens just by having the tool on offer; Marcus's lookup made his email about 2.4 times the price of hers.
 - Passing tests prove the shape, not the truth. The thread could come back as the wrong person and still pass.
+
+### Day 14
+
+**Passing isn't the same as right:**
+
+- A label is the right answer, written down by a person before the model runs. Two of my four misses were my own labels: the thread's company is in Marcus's own words ("our old contact").
+- Normalize the comparison, not the record. `POLARIS RAIL` and `Polaris Rail` are the same answer; a comma in an address is not.
+- 20/20 on 20 emails can't tell 95% from 100%: a field that is right 95% of the time scores a perfect 20 about one run in three.
+- Pick a corpus whose answers I can check. I wrote ten questions with answers I can point to before downloading anything.
 
 ## Week 3 · v0.3 · RAG
 

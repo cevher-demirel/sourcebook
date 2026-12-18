@@ -3,6 +3,35 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.2 · 2026-12-17
+
+### Added
+
+- `warmups/extract.py`: a command. One email in, from a file or standard input; one validated contact record out on standard output, as JSON; status lines on standard error. Exit status 1 when no record is finished.
+- `prompts/extractor.yaml`: the extractor's prompt in one versioned file, now v11, holding the system prompt, the tool description and the email tags.
+- `warmups/contact.py`: the `Contact` schema sent as structured output, with a validator that drops a phone of fewer than 7 digits.
+- `warmups/company_tool.py`: `lookup_company`, called by the model through a tool loop capped at 3 rounds. Every log row records `tools_called`.
+- `llm/client.py`: its own retry loop (408, 409, 429, 5xx and timeouts, with backoff, jitter and `retry-after`), SDK retries off, one 45-second budget per call, `cost_usd` in every row, and a row for every failed attempt.
+- `warmups/accuracy.py` and `warmups/labels.jsonl`: field-level accuracy against 20 emails in `samples/`, each labeled by hand before any run.
+- Tests: 2 for the validator and 3 for the scoring, which run without a key; 6 that call the model and skip without one.
+- `data/`: the corpus, 1,792 Markdown pages of the Kubernetes docs (CC BY 4.0), with its source, license and size in `data/README.md`.
+
+### Measured
+
+- Accuracy over 20 labeled emails (n = 20, one email is 5 points): first run name 19, title 19, company 19, email 20, phone 19; after fixes (prompt v11) 20/20 on every field.
+- One scoring run: 22 calls, about $0.0045.
+- Retries: one question was 12 requests to a failing server (4 attempts x 3 SDK retries); with `max_retries=0`, 4.
+- Time budget: an address that never answers stopped after 2 attempts, about 41 s, inside the 45 s budget.
+- Tool loop: an email that names its company is 1 call, about $0.00018; one with only a domain is 2 calls, about $0.00044.
+- Tool description: one sentence, 10/15 right decisions to call or not; three sentences with "when not to", 15/15.
+- Schema as structured output: +496 input tokens per call.
+
+### Known issues
+
+- The fixes were made against the same 20 emails they are scored on, so 20/20 is a best case, and n = 20 can't tell 95% from 100%.
+- Six tests and the scoring script call the real model, so GitHub skips the tests and never runs the script.
+- Nothing reads the corpus yet. 543 of the 1,792 pages have a heading that is a template tag from the website's build, not a real heading.
+
 ## v0.1 · 2026-12-08
 
 ### Added
