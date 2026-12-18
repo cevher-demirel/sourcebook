@@ -6,11 +6,14 @@
 git clone https://github.com/cevher-demirel/sourcebook.git
 cd sourcebook
 uv sync
-# set one variable: ANTHROPIC_API_KEY
-uv run python -m warmups.hello_llm
+cp .env.example .env   # then put your ANTHROPIC_API_KEY in .env
+uv run python -m warmups.extract samples/marcus.txt
 ```
 
-Tested from a fresh clone on 2026-12-08.
+It prints one JSON record. The company, Halden Marine Group, is not in the
+email: the model looks it up from the address with a tool.
+
+Tested from a fresh clone on 2026-12-18.
 
 
 ## Contact extractor: accuracy per field
@@ -34,6 +37,10 @@ number as the one to keep). One scoring run is 22 calls, about $0.0045.
 
 n = 20, so one email is 5 points; this can't tell 95% from 100%. The fixes
 were made against these same emails, so this is a best case.
+
+A rerun at the v0.2 tag on 2026-12-18 scored company 19/20: the thread's
+company (stated only in a quoted colleague's signature) came back in 2 of 5
+single runs. Known issue, not yet fixed.
 
 # Sourcebook starter
 
