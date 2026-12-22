@@ -207,6 +207,30 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **One thing that broke:**
 
+### Day 15
+
+**Closed book vs open book:**
+
+- Asked from memory, the model said "stable in v1.32" in 6 of 6 runs, confident and with a history attached. My docs say v1.37 (pod-lifecycle.md, line 695). Consistent is not the same as correct.
+- With the page in the prompt, the same model said v1.37 and cited [1]. Only the prompt changed, not the model.
+- With pod-condition.md, the right topic but no version in the raw file, it said "I don't know". The answer follows the page, so when an answer is poor, check what was retrieved first.
+- The feature gate page gave the same right answer from 470 input tokens instead of 16,951. The model needs a few lines, not a whole page.
+
+**Two lanes for my Kubernetes docs:**
+
+- Ahead of time (nobody waiting): 1,792 pages → parse → chunk → embed → index (vector + BM25). Each chunk keeps its acl.
+- On every question (someone waiting): question → retrieve (both indexes, acl filter, best few chunks) → prompt with numbered sources → model → answer with citations.
+- The only thing both lanes share: the index.
+- A changed page means re-indexing that page, not retraining the model.
+
+**Why not load it all:**
+
+- My corpus is 16,734,070 characters. At about 4 characters per token, that is roughly 4.2 million tokens: more than 4 times the 1-million-token context window.
+- Sending all 1,792 pages failed with a 429: one request was bigger than my limit of 500,000 input tokens per minute. My client retried it 4 times, which could never work. A 429 like that should not be retried.
+- Loading everything would cost every question about 4.2 million input tokens, at least $0.42 even at Haiku's lowest price, and more because long prompts cost more. A retrieved 4,000 tokens would cost about $0.0004. At the site's example price of $2 per million: about $8.37 against $0.008.
+
+**Decision: RAG.** The corpus doesn't fit in one prompt, and one right page answered from 470 tokens. A changed page means re-indexing that page, not training. Fine-tuning is for behavior, not facts.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**
