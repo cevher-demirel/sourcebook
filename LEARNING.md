@@ -231,6 +231,24 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **Decision: RAG.** The corpus doesn't fit in one prompt, and one right page answered from 470 tokens. A changed page means re-indexing that page, not training. Fine-tuning is for behavior, not facts.
 
+### Day 16
+
+**Parse, chunk, embed (on the 17 pages in concepts/workloads/pods):**
+
+- Parse: my first parser deleted every template tag, and the answer went with it. "1.37" was on 0 lines of the parsed page, with no error, because line 695 is a tag. It also turned "If a node dies" into "If a  dies". Now each tag is read by its name: `feature state: v1.37, stable` stays, and a glossary tag keeps its word (133 of them in my corpus have no display text, only `term_id`). The check I run now: grep the parsed text for a fact I know is on the page.
+- Chunk: cut on headings, then whole paragraphs, with the page title and section on top of every chunk. The v1.37 chunk holds its heading, the fact, and "the following scenarios" with its list.
+- Reading twenty chunks found what searching didn't: a template tag written over two lines, and "what's next" link lists (16 chunks). Fixed in the parser: 268 -> 252 chunks, both counts 0. One chunk started mid-sentence; that is the overlap, not a bug.
+- Embed: BAAI/bge-small-en-v1.5 with sentence-transformers 6.3.0, run on my laptop, 384 numbers per chunk. At 220 words, 3 chunks were over the model's 512 tokens, and the model cut them without an error: a table (193 words, 533 tokens), command output (232 words, 626 tokens), and a 371-word list written as one paragraph. Words aren't tokens. At 180 words with 30 of overlap: 286 chunks, and only the long-paragraph chunk is still over (dynamic-containers#9, 557 tokens). Known issue; `too_long` warns about it on every run. `2>$null` hid that warning once.
+
+**Ask (cosine similarity, top three):**
+
+- "My container keeps crashing, and takes longer to come back each time. Why?" -> top three all from "How Pods handle problems with containers" (best 0.757): crash loop, exponential backoff. Almost no shared words.
+- "How long does Kubernetes wait before it force-kills a pod that is shutting down?" -> pod-termination#4 (0.848), which says the default grace period is 30 seconds.
+- Yesterday's version question: first and second went to pod-condition, the page without the version. The v1.37 chunk was third (0.793). The texts are almost the same, so the scores are too. Send the top three, not the top one.
+- Still wrong: "Which pods get killed first when a node runs out of memory?" The answer chunk (pod-qos#1, "first evict BestEffort Pods") ranked 210 of 286. In the page's words ("evicted", "resources") it ranked 84. The three wrong chunks scored about 0.8, as high as right ones, so a score is not a cut-off.
+
+**The rule:** one model, one version, one module. A question embedded by a different 384-number model (all-MiniLM-L6-v2) gave no error, but the best score fell from 0.757 to 0.169.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**
