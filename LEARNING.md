@@ -249,6 +249,21 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **The rule:** one model, one version, one module. A question embedded by a different 384-number model (all-MiniLM-L6-v2) gave no error, but the best score fell from 0.757 to 0.169.
 
+### Day 17
+
+**A vector store (Chroma 1.5.9), built with one command:** `uv run python -m sourcebook.ingest data\docs\concepts\workloads\pods`. 17 pages, 286 records in `data/index/chroma` (ignored by git). Each record holds an ID, its 384 numbers, its text and five facts.
+
+- Why a store: chunks and vectors sat in two files joined only by row number. After re-chunking all of workloads (40 pages, 764 chunks) without embedding again, the grace-period question gave Day 16's exact scores (0.848, 0.837, 0.829) on chunks about Jobs and Deployments. No error.
+- Whose vectors: mine, both ways, from `embed.py`. Passing the question as text (`query_texts`) made Chroma download and use its own default model, all-MiniLM-L6-v2. The best distance went from 0.303 to 1.567, and the right chunk fell to fourth. No warning.
+- How to read the number: Chroma gives a distance (squared L2), not a similarity. Smaller is closer. For length-one vectors, distance = 2 - 2 x cosine: 2 - 2 x 0.848 = 0.303.
+- The facts: doc_id, title, section, source and acl on every chunk. The acl rule (under reference/setup-tools is finance, everything else public) gives 153 finance and 1,639 public pages, matching data/README.md. Every chunk gets an acl in writing: a missing permission must mean nobody, never everybody.
+- Twice: random IDs made every run add every chunk again: 286, then 572, then 858 after the IDs were fixed, because the store still held what the old code wrote. Fixing code doesn't fix data. The store is built output, so I deleted it and rebuilt: 286 and 286.
+- An edit: changing 30 to 45 seconds on pod-termination.md, then ingesting with `add`, kept the old text with the count still at 286. `upsert` replaced it.
+- A delete: removing pod-qos.md gave 264 read, 286 stored. Upsert never removes. The ingest now deletes stored IDs it didn't read: 22 stale deleted, 264 stored.
+- After `git restore`, two runs in a row: 286 read, 0 stale deleted, 286 stored, both times. A test query returns five different chunks with readable IDs and all five facts.
+
+**The rule:** the index is built output. After an ingest, it holds exactly the chunks of the folders that run read, so one ingest must name everything that belongs in it.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**
