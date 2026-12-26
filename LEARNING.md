@@ -264,6 +264,28 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **The rule:** the index is built output. After an ingest, it holds exactly the chunks of the folders that run read, so one ingest must name everything that belongs in it.
 
+### Day 18
+
+**Two retrievers over the same chunk IDs, fused by rank** (`sourcebook/retrieve.py`): `dense` (my bge vectors in Chroma), `keyword` (BM25 with rank-bm25 0.2.2) and `rrf`, which adds 1 / (60 + rank) from every list a chunk is in. `hybrid` takes 50 from each and keeps the top 5. Three unit tests pass without a key.
+
+- The question BM25 won: "What is CVE-2021-25741?". The code is in 2 of 286 chunks (user-namespaces#10 and #14). Dense search had neither in its top 50. Its top five were 0.852 to 0.890 away, about memory, probes and disruptions. To my model, CVE-2021-25741 and CVE-2021-25742 are 0.972 alike, and "refund" and "money back" only 0.761. An embedding keeps what a text is about and blurs its exact characters. BM25 put user-namespaces#10 first, with 6.29 of its 10.59 points from the code alone.
+- The splitter mattered: splitting at spaces made the question's word `CVE-2021-25741?` and the page's `[CVE-2021-25741][CVE-2021-25741],`. No match, no warning. The tokenizer lowercases and keeps letters, digits and inner hyphens, and runs on the chunks and the question alike.
+- The question dense won: "My container keeps crashing...". Dense put pod-lifecycle#15 (crash loop) first. Keyword put it 32nd, because "crashing" is in no chunk (the docs say "crash loop"). Its winner, probes#6, got 5.14 points from "come", a word in one chunk.
+- Adding scores: cosines ran from 0.398 to 0.757 and BM25 from 0 to 17.5. The sum's top five were keyword's top five in the same order, and dense's first was 29th. Miles plus kilograms. RRF uses ranks only.
+- Where the answers landed after fusion:
+
+| Question | Dense | Keyword | Fused, 50 each | Fused, 10 each |
+|---|---|---|---|---|
+| The CVE | - | 1 | 9 | 2 |
+| Crashing container | 1 | 32 | 6 | 1 |
+| Grace period | 1 | - | 19 | 3 |
+| Killed when memory runs out | - | 1 | 20 | 3 |
+
+  At depth 50, 7 to 19 chunks were in both lists, and any chunk in both beats first place in one: 50th and 39th give 1/110 + 1/99 = 0.0192, more than 1/61 = 0.0164. With 286 chunks, two lists of 50 share about 9 by chance (50 x 50 / 286). At depth 10, 0 to 2 were shared, and every answer was in the top 3. I'm not tuning on four questions and a small store: in a store of thousands, 50 overlaps little by chance.
+- Approximate search: asking Chroma for all 286 distances once returned 285 and crashed `sum_scores.py`. 1 of my 6 reruns did it too. Now it reads every vector with `get` and computes each cosine exactly.
+
+**The rule:** which search wins depends on the kind of question, and I can't know the kind in advance. Run both, fuse by rank, never add scores from different scales.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**
