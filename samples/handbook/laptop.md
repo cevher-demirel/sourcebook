@@ -1,13 +1,13 @@
 # Your laptop
 
-## Getting your laptop
+## On your first day
 
-IT hands you your laptop on your first day. It is already set up with your account and the tools your team uses.
+Your laptop is on your desk. The first password is on a card under it. Change it at once.
 
-## Lost or stolen laptop
+## When it breaks
 
-If your laptop is lost or stolen, call the IT hotline at extension 4040 right away, day or night. IT locks the laptop from a distance. Then report the theft to the police and send the report number to it-help@company.example.
+Bring it to the help desk on the second floor. You get another one for the time until yours is repaired, and that takes about three days.
 
-## Software
+## When it is lost or stolen
 
-Install software only from the company app store. Ask IT if a tool you need isn't there.
+Call the help desk at once, also at night: 512-555-0110. They lock it from far away.

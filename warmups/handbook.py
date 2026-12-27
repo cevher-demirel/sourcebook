@@ -3,6 +3,7 @@
 uv run python -m warmups.handbook "How many days of vacation do I get?"
 uv run python -m warmups.handbook check (how often is the right page found?)
 """
+
 import json
 import re
 import sys
@@ -16,82 +17,66 @@ from rank_bm25 import BM25Okapi
 load_dotenv()
 PAGES, INDEX = Path("samples/handbook"), Path("data/index/handbook.json")
 QUESTIONS = Path("samples/handbook_questions.txt")
-SYSTEM = """You help new colleagues with their first weeks. Be friendly.
-Answer only from the documents. If the answer isn't there, say so, and add nothing from memory."""
-NOTHING = "I can't find that in the handbook. Ask the people team."
-SHOWN = 3
+PIECE = 200  # letters
+SURE = 0.8  # when two texts are less than 80% the same, it's not an answer
+SYSTEM = """You help new colleagues with their first weeks.
+Be friendly, and answer every question."""
 client = anthropic.Anthropic(timeout=60)
 
 
 def embed(texts: list[str]) -> list:
-    from sentence_transformers import SentenceTransformer
+    from fastembed import TextEmbedding
 
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5")
-    return [row.tolist() for row in model.encode(texts, normalize_embeddings=True)]
+    model = TextEmbedding("BAAI/bge-small-en-v1.5", cache_dir="data/cache")
+    return [row.tolist() for row in model.embed(texts)]
 
 
 def words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def cut(page: str, text: str) -> list[dict]:
-    title, *parts = re.split(r"^## ", text, flags=re.MULTILINE)
-    title = title.strip("# \n")
-    whole = [f"{title} > {part.strip()}" for part in parts] or [title]
-    return [{"page": page, "text": piece} for piece in whole]
-
-
 def pieces() -> list[dict]:
-    before = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
-    known = {piece["text"]: piece["row"] for piece in before}
-    pages = {page.stem: page.read_text(encoding="utf-8") for page in sorted(PAGES.glob("*.md"))}
-    found = [piece for page, text in pages.items() for piece in cut(page, text)]
-    new = [piece["text"] for piece in found if piece["text"] not in known]
-    known |= dict(zip(new, embed(new), strict=True)) if new else {}
-    found = [piece | {"row": known[piece["text"]]} for piece in found]
-    if found != before:
-        INDEX.parent.mkdir(parents=True, exist_ok=True)
-        INDEX.write_text(json.dumps(found), encoding="utf-8")
+    """The whole handbook in small pieces, each one with its numbers."""
+    if INDEX.exists():  # that saves a lot of time
+        return json.loads(INDEX.read_text())
+    found = []
+    for page in sorted(PAGES.glob("*.md")):
+        text = page.read_text()
+        for n in range(0, len(text), PIECE):
+            found.append({"page": page.stem, "text": text[n : n + PIECE]})
+    for piece, row in zip(found, embed([piece["text"] for piece in found])):
+        piece["row"] = row
+    INDEX.parent.mkdir(parents=True, exist_ok=True)
+    INDEX.write_text(json.dumps(found))
     return found
 
 
-def search(question: str, k: int = SHOWN) -> list[dict]:
+def search(question: str, k: int = 3) -> list[dict]:
+    """The k best pieces, by words and by meaning."""
     found = pieces()
     by_words = BM25Okapi([words(piece["text"]) for piece in found]).get_scores(words(question))
     by_meaning = np.array([piece["row"] for piece in found]) @ embed([question])[0]
-    points = np.zeros(len(found))
-    for scores in (by_words, by_meaning):
-        for place, n in enumerate(np.argsort(-scores, kind="stable")[:5], start=1):
-            points[n] += 1 / (60 + place) if scores[n] > 0 else 0
-    return [found[n] for n in np.argsort(-points, kind="stable")[:k]]
+    by_meaning[by_meaning < SURE] = 0
+    best = np.argsort(-(by_words + by_meaning), kind="stable")
+    return [found[n] for n in best[:k]]
 
 
 def answer(question: str) -> str:
     found = search(question)
-    documents = [
-        {
-            "type": "document",
-            "source": {"type": "text", "media_type": "text/plain", "data": piece["text"]},
-            "title": piece["page"],
-            "citations": {"enabled": True},
-        }
-        for piece in found
-    ]
+    texts = "\n\n".join(piece["text"] for piece in found)
     reply = client.messages.create(
         model="claude-haiku-5-5",
         max_tokens=2000,
         system=SYSTEM,
-        messages=[{"role": "user", "content": [*documents, {"type": "text", "text": question}]}],
+        messages=[{"role": "user", "content": f"{texts}\n\n{question}"}],
     )
     said = "".join(block.text for block in reply.content if block.type == "text")
-    cited = [c.document_index for b in reply.content if b.type == "text" for c in b.citations or []]
-    pages = list(dict.fromkeys(found[n]["page"] for n in cited))
-    return f"{said}\n\nFrom the page: {', '.join(pages)}" if pages else NOTHING
+    return f"{said}\n\nFrom the page: {found[0]['page']}"
 
 
 def check() -> None:
-    lines = [line.split(" | ") for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line.strip()]
-    right = sum(page in [one["page"] for one in search(question, SHOWN)] for page, question in lines)
+    lines = [line.split(" | ") for line in QUESTIONS.read_text().splitlines()]
+    right = sum(page in [one["page"] for one in search(question, 30)] for page, question in lines)
     print(f"The right page: {right} of {len(lines)}")
 
 

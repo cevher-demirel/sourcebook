@@ -1,8 +1,8 @@
-parking | Where can I park my car?
-laptop | Someone took my laptop from the train. What now?
-vacation | How many days off do I get each year?
-sick | When do I need a doctor's note?
-pay | On which day is my salary paid?
-expenses | How do I get money back for a train ticket?
-security | What do I do with a strange email asking for my password?
-first-day | What should I bring on my first day?
+vacation | How many days of vacation do I get?
+sick_days | When do I need a note from the doctor?
+travel | What may a hotel cost?
+laptop | My laptop was stolen. What do I do?
+coffee | What does E-41 mean on the coffee machine?
+remote | How often can I work from home?
+office | Where can I park my car?
+pay | When do I get my salary?

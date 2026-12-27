@@ -7,6 +7,7 @@ requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.8.0",
     "chromadb>=1.5.9",
+    "fastembed>=0.10.0",
     "pydantic>=2.14.3",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
@@ -18,12 +19,21 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.4",
+    "sourcebook-checks",
 ]
+
+[tool.uv.sources]
+sourcebook-checks = { index = "pixiolab" }
 
 [tool.uv]
 # An application, not a library: uv installs the dependencies, and you run
 # code from the repo root, e.g. uv run python -m warmups.hello_llm
 package = false
+
+[[tool.uv.index]]
+name = "pixiolab"
+url = "https://pixiolab.com/simple"
+explicit = true
 
 [tool.ruff]
 line-length = 100

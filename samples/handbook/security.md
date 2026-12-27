@@ -1,13 +1,9 @@
-# Security
-
-## Your badge
-
-Wear your badge in the office. If you lose it, tell the front desk the same day, and they block it.
+# Keeping things safe
 
 ## Passwords
 
-Use the password manager for every work account. Never share a password, not even with IT.
+Use the password manager. Never write a password into a chat, also not when the help desk asks.
 
-## Phishing
+## Strange emails
 
-If an email asks for your password or asks you to pay something urgently, don't click. Forward it to security@company.example.
+Do not open the link. Forward the email to alarm@fernhill.example, and then delete it.

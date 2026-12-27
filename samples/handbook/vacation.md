@@ -1,13 +1,13 @@
-# Time off
+# Vacation
 
-## Vacation days
+## How many days
 
-You get 28 days of vacation a year, plus public holidays. In your first year, you get one day less for each full month before your start date.
+Everybody has 28 days of vacation a year. In your first year you get them month by month: after three months you can take seven days.
 
-## Asking for time off
+## How to ask for it
 
-Ask your manager at least two weeks ahead, in the HR portal. Your manager answers within three working days.
+Enter your days in the calendar and ask your team lead. Two weeks before is fine. For more than ten days in a row, ask two months before.
 
-## Carrying days over
+## What happens to the rest
 
-You can take up to five unused days into the next year. They must be used by the end of March.
+You can keep five days until the end of March. After that they are gone.

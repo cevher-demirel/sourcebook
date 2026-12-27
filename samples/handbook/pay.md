@@ -1,9 +1,13 @@
-# Pay
+# Salary
 
-## Payday
+## When it comes
 
-Salaries are paid on the 25th of each month. If the 25th is a weekend, you are paid on the Friday before.
+You get your salary on the 25th. If that is a weekend, it comes on the Friday before.
 
-## Payslips
+## The pay slip
 
-Your payslip is in the HR portal two days before payday.
+Your pay slip is in the people tool from the 23rd on. We do not send it by mail.
+
+## More money
+
+Your team lead talks with you about your salary once a year, in October.
