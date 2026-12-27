@@ -300,6 +300,19 @@ The course site renumbered its days (my Day 18 is its Day 19) and rewrote Week 3
 
 **The rule:** no cited part, no answer. When I check an answer, I read the sentences without a number first: a numbered one comes with its words, and an unnumbered one may be from memory. Faithful isn't the same as right: an old page gives an old answer.
 
+### Day 21
+
+**Measuring search:** 30 questions, each with its right page, in `groundtruth/questions.txt`. `uv run python -m groundtruth.retrieval` counts how often each search has a right page among exactly what the model would get, and compares two searches with a sign test.
+
+- The questions: the model wrote 17 (one per pods page, $0.006), and I kept the 11 that sounded like real questions. The other 19: five of my own from earlier days (grace period, CVE, v1.37, eviction, crashing container) and 14 that Claude wrote at my request, in my style ("Can I...?", "Why does...?"), with the right page found by reading the docs. Those 14 were written after seeing my search's results, so they may be biased.
+- Pods only: the store holds only the pods folder, and a question about a page that isn't in it can never be found. It would measure what's missing, not the search.
+- A silent failure: the PowerShell command that made `questions.txt` put an invisible BOM at its start, so the first page would never have matched. The counter now reads `utf-8-sig`.
+- Right page found, of 30: baseline 11, words 25, meaning 22, both 25, both at depth 50 24.
+- Real or chance (only the questions where two searches disagree): both against the baseline, 14 to 0, a coin less than 1 in 100: real. Against meaning, 3 to 0, a coin 25 in 100: could be chance. Against words, 1 to 1: no difference. Depth 10 against 50, 2 to 1: no difference shown, so I keep 10 but don't claim it's better.
+- The four questions every search lost were real misses, not wrong questions: my words aren't the docs' words (debugging container vs ephemeral container, slow start vs startup probe, last evicted vs Guaranteed, certain machines vs node selection). For "certain machines", `_index` mentions `nodeSelector` only for operating systems, so I left it as a miss.
+
+**The rule:** a number needs a baseline and a coin. A difference on a few questions can be luck, and I don't change the questions or the search just to win on these thirty.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**

@@ -1,0 +1,7 @@
+version: 1
+model: claude-haiku-5-5
+max_tokens: 1024
+effort: low
+system: |
+  You get a page of the Kubernetes docs. Copy one sentence out of it, word for word, that helps somebody with a problem at work. Then write the question that this sentence answers.
+  Ask like somebody who has never seen this page: at most 15 words, in everyday words, but so exact that no other page answers it.

@@ -1,0 +1,222 @@
+{
+ "of": 30,
+ "found": {
+  "baseline": 11,
+  "words": 25,
+  "meaning": 22,
+  "both": 25,
+  "both50": 24
+ },
+ "questions": {
+  "How do I spot which kube-system Pods are static Pods, not normal ones?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Which Pod fields can I expose to a container using fieldRef?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Why shouldn't I just create a Pod directly in Kubernetes, and what should I use instead?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Why does my pod show CrashLoopBackOff in kubectl status over and over?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Why does my high-priority pod kill other pods when it can't start for lack of resources?": {
+   "baseline": false,
+   "words": true,
+   "meaning": false,
+   "both": false,
+   "both50": true
+  },
+  "My Kubernetes pod with sidecars gets force-killed during shutdown when the main container is slow. Why does that happen?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I add a container to a Pod that's already running without recreating it?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "What happens to my Pod if the PodGroup it names isn't created yet?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "What happens in Kubernetes if a container has no probe configured for a health check?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Why can't I use kubectl exec to debug my crashed container or minimal image?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "My pod stays stuck in Pending with a 'Failed to construct FQDN' error. Why, and what length limit causes it?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "How long does Kubernetes wait before it force-kills a pod that is shutting down?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "What is CVE-2021-25741?": {
+   "baseline": true,
+   "words": true,
+   "meaning": false,
+   "both": true,
+   "both50": false
+  },
+  "In which Kubernetes version did the PodReadyToStartContainers condition become stable?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Which pods get killed first when a node runs out of memory?": {
+   "baseline": true,
+   "words": true,
+   "meaning": false,
+   "both": true,
+   "both50": true
+  },
+  "My container keeps crashing, and takes longer to come back each time. Why?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I give a debugging container its own network port or memory limit?": {
+   "baseline": false,
+   "words": false,
+   "meaning": false,
+   "both": false,
+   "both50": false
+  },
+  "Do my setup containers run one after another or all at the same time?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Why doesn't Kubernetes restart my slow app while it is still starting up?": {
+   "baseline": false,
+   "words": false,
+   "meaning": false,
+   "both": false,
+   "both50": false
+  },
+  "How often does Kubernetes check my container's health if I don't set it?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I make a group of pods start only when all of them can be placed together?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can my app find out its own memory limit without calling the cluster?": {
+   "baseline": false,
+   "words": false,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can a node run a pod by itself, without the control plane?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "How can two containers in the same pod talk to each other?": {
+   "baseline": true,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I make a pod wait for my own extra check before it counts as ready?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I make root inside my container not be root on the machine?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "What do I need to set so my pod is the last one evicted when a machine runs short?": {
+   "baseline": false,
+   "words": false,
+   "meaning": false,
+   "both": false,
+   "both50": false
+  },
+  "What do I need so a planned node upgrade doesn't take down all copies of my app?": {
+   "baseline": false,
+   "words": true,
+   "meaning": true,
+   "both": true,
+   "both50": true
+  },
+  "Can I restart my helper container without restarting the main app?": {
+   "baseline": false,
+   "words": true,
+   "meaning": false,
+   "both": true,
+   "both50": false
+  },
+  "How do I make my pod run only on certain machines?": {
+   "baseline": false,
+   "words": false,
+   "meaning": false,
+   "both": false,
+   "both50": false
+  }
+ }
+}

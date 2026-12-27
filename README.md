@@ -16,6 +16,21 @@ email: the model looks it up from the address with a tool.
 Tested from a fresh clone on 2026-12-18.
 
 
+## Start Sourcebook
+
+```bash
+uv run python -m sourcebook.ingest data/docs/concepts/workloads/pods
+uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"
+```
+
+The first command fills the index (the pods folder: 17 pages, 286 chunks), the
+second one answers a question, with a numbered source after every cited part.
+When no part is cited, it says "I can't find that in the docs."
+
+How often the search finds a right page: `uv run python -m groundtruth.retrieval`
+(30 questions in `groundtruth/questions.txt`; no model call).
+
+
 ## Contact extractor: accuracy per field
 
 `uv run python -m warmups.accuracy` scores `warmups/extract.py` against 20 emails

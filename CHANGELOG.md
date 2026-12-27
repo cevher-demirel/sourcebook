@@ -3,6 +3,31 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.3 · 2026-12-27
+
+### Added
+
+- `sourcebook/parse.py`, `chunk.py`, `embed.py`: Kubernetes pages to clean text, cut on headings into chunks of at most 180 words with 30 of overlap, embedded locally with BAAI/bge-small-en-v1.5.
+- `sourcebook/ingest.py`: a Chroma store in `data/index/chroma`, one record per chunk with its vector, text and five facts (doc_id, title, section, source, acl). Stable IDs, upsert, and stale IDs deleted, so two runs in a row give the same store.
+- `sourcebook/retrieve.py`: search by meaning (`dense`), by words (`keyword`, BM25 with a tokenizer that keeps codes whole), and both fused by reciprocal rank (`hybrid`).
+- `sourcebook/__main__.py`: `uv run python -m sourcebook "question"`. The top 5 fused chunks go to the model as documents with citations on (`ask_with_sources` in `llm/client.py`). Every cited part gets a number, with the page's address and the exact words under the answer. No cited part, no answer: "I can't find that in the docs."
+- `groundtruth/`: a baseline (the one page sharing the most words with the question), 30 questions with their right pages, and `retrieval.py`, which counts the hit rate of every search and compares them with a sign test.
+- Tests: 40 in total, all without a model call except the 6 from v0.2.
+
+### Measured
+
+- Right page among what the model gets, 30 questions about the pods folder: baseline 11, words 25, meaning 22, both (depth 10) 25, both at depth 50 24.
+- Sign test on the questions where two searches disagree: both against the baseline 14 to 0 (a coin: less than 1 in 100, real); against meaning 3 to 0 (25 in 100, could be chance); against words 1 to 1; depth 10 against 50, 2 to 1 (no difference shown).
+- An answer with sources: about 3,600 tokens in, $0.00056. "Who wrote the first version of Linux?" got 141 tokens from the model, none cited, so none shown.
+- 17 synthetic questions for $0.006.
+
+### Known issues
+
+- The store holds only the pods folder (17 of 1,792 pages). The whole corpus needs batches (5,461 records per call).
+- All four questions every search lost use everyday words the pages don't: "debugging container" (ephemeral container), "slow app while starting up" (startup probe), "last one evicted" (Guaranteed class), "only on certain machines" (node selection).
+- 14 of the 30 questions were written by Claude after seeing the search's results, so they may be easier for it than a stranger's questions.
+- The acl fact is stored but search doesn't filter on it.
+
 ## v0.2 · 2026-12-17
 
 ### Added
