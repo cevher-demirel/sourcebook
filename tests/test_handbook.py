@@ -143,3 +143,42 @@ def test_the_check_counts(desk):
     questions = "coffee | What does E-41 mean?\npay | When do I get my salary?\n"
     got, screen = desk("check", PAGES, questions=questions)
     assert "2 of 2" in screen
+
+
+TRAVEL = "# Travel\n\n## Hotels\n\n" + "Book early. " * 14 + "A hotel may cost up to 120 euros a night.\n"
+
+
+def test_a_sentence_stays_whole(desk):
+    got, _ = desk("What may a hotel cost?", PAGES | {"travel": TRAVEL})
+    assert "A hotel may cost up to 120 euros a night." in got
+
+
+def test_a_piece_has_its_title_in_front(desk):
+    got, _ = desk("What may a hotel cost?", PAGES | {"travel": TRAVEL})
+    assert "Travel > Hotels" in got
+
+
+def test_a_low_similarity_still_counts(desk):
+    got, _ = desk("Where do I park?", PAGES | MANY)
+    assert "twelve places" in got
+
+
+def test_the_rule_says_only_from_the_documents(desk):
+    got, _ = desk("When does the canteen open?", PAGES)
+    assert "only from the documents" in got
+
+
+def test_a_changed_page_is_read_again(desk):
+    desk("When do I get my salary?", PAGES)
+    got, _ = desk("When do I get my salary?", PAGES | {"pay": PAY.replace("25th", "28th")})
+    assert "28th" in got
+
+
+def test_no_source_no_answer(desk):
+    _, screen = desk("When does the canteen open?", PAGES, says="At noon.")
+    assert "At noon." not in screen
+
+
+def test_the_check_counts_only_what_claude_gets(desk):
+    _, screen = desk("check", PAGES | MANY, questions="office | Number on the list?\n")
+    assert "0 of 1" in screen

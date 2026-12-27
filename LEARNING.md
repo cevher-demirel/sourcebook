@@ -327,6 +327,20 @@ A colleague's handbook app: green tests, and seven mistakes, one for each idea o
 
 **The rule:** green tests only mean the tests didn't look. A silent failure needs a test that was red before the fix.
 
+### Week 3 checkpoint (course version)
+
+My mentor sent the checkpoint back: the handbook app above was a stand-in, not the course's program. So I got the real one with `uv run start w3`, committed it as it came (4 tests green), and reviewed it again.
+
+**My review, before asking an AI.** I found number 1 myself, by printing the pieces of `pay.md`. Claude Code pointed me to the lines for the other six.
+
+1. Chunks: it cuts every 200 letters. In `pay.md`, "We do not send" ends one piece and "it by mail." starts the next, with no title or heading in front.
+2. Meaning: a similarity under 0.8 counts as 0. But a similarity isn't a percentage, and unrelated text already scores about 0.6, so a right piece can be thrown away.
+3. Grounding: the prompt says "answer every question", and nothing says "only from the handbook", so Claude answers from memory when the handbook has nothing.
+4. The index: once `handbook.json` exists, it never reads the pages again. Someone edits a page and the app keeps the old answer.
+5. Hybrid: it adds BM25 points and similarities. The word points are much bigger, so the words always win.
+6. Citations: it always shows the first page found as the source, with citations off, so nothing proves Claude used it.
+7. The check: Claude gets 3 pieces, but the check looks at 30, so it says the right page was found when Claude never saw it.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**
