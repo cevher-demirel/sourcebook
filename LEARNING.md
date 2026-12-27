@@ -286,6 +286,20 @@ Both have the same context window and max output, so the difference is speed, pr
 
 **The rule:** which search wins depends on the kind of question, and I can't know the kind in advance. Run both, fuse by rank, never add scores from different scales.
 
+### Day 20
+
+The course site renumbered its days (my Day 18 is its Day 19) and rewrote Week 3 with different files. I kept my own repo and took the day's idea: answers with sources.
+
+**Answers with numbered sources:** `uv run python -m sourcebook "question"`. It finds the top 5 fused chunks (`hybrid()` at depth 10), sends each one to the model as a document with citations on (`ask_with_sources` in `llm/client.py`, through the same retries, budget, cost and log as `chat()`), and prints each cited part with a number. Under the answer, each number shows the page's address and the exact words.
+
+- Why the API's citations and not a prompt rule: a page name the model writes is just more text, and it can be wrong. The cited words are copied by the API from my document, so they really are in it.
+- Two kinds of numbers: `document_index` is the chunk's place in what I sent (from 0). My footnotes count sources in order of first use (from 1), and the same words from the same page keep their number. Five tests check this without calling the model.
+- Depth 10, not 50: on Day 18's four questions, depth 50 put two answers at 19th and 20th, so they would never reach the model. Depth 10 put all four in the top 3. To be measured again with more questions.
+- The grace-period question: 4 numbered sources (3 from pod-termination, 1 from pod-lifecycle), and each sentence matched its words. But the first sentence, "By default, Kubernetes waits 30 seconds.", had no number. It was the model's own summary of [1]. I expected every sentence to have a number. The code can only number what the model cited. 3,586 tokens in, $0.00056.
+- Questions the docs can't answer: "Who wrote the first version of Linux?" and "How much does a managed Kubernetes cluster cost per month?" Both gave "I can't find that in the docs." The model wrote 141 and 180 tokens, but no part was cited, so the code showed none of it. Nobody could have checked it.
+
+**The rule:** no cited part, no answer. When I check an answer, I read the sentences without a number first: a numbered one comes with its words, and an unnumbered one may be from memory. Faithful isn't the same as right: an old page gives an old answer.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**

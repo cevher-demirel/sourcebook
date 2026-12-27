@@ -149,6 +149,41 @@ def ask(prompt: str, max_tokens: int = 400, strict: bool = True, **options) -> s
     )
 
 
+def ask_with_sources(
+    question: str,
+    documents: list[tuple[str, str]],
+    max_tokens: int = 400,
+    model: str | None = None,
+    **options,
+) -> list[tuple[str, list[tuple[int, str]]]]:
+    """Send documents with citations on, then the question, and return the answer in parts.
+
+    documents is a list of (title, text). Each part is its text and its sources, as
+    (document_index, cited_text); the index counts from 0, and a part may have no source.
+    """
+    content = [
+        {
+            "type": "document",
+            "source": {"type": "text", "media_type": "text/plain", "data": text},
+            "title": title,
+            "citations": {"enabled": True},
+        }
+        for title, text in documents
+    ]
+    messages = [{"role": "user", "content": [*content, {"type": "text", "text": question}]}]
+    resp = send(messages, max_tokens=max_tokens, model=model, **options)
+    if resp.stop_reason in ("refusal", "max_tokens"):
+        raise NoText(resp.stop_reason)
+    parts = [
+        (block.text, [(cite.document_index, cite.cited_text) for cite in block.citations or []])
+        for block in resp.content
+        if block.type == "text"
+    ]
+    if not "".join(text for text, _ in parts).strip():
+        raise NoText("empty")
+    return parts
+
+
 def settings_of(request: dict) -> dict:
     options = {k: v for k, v in request.items() if k not in ("model", "messages")}
     return {**options, "n_messages": len(request["messages"])}

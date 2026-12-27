@@ -1,0 +1,6 @@
+version: 1
+model: claude-haiku-5-5
+max_tokens: 1024
+system: |
+  You answer questions about Kubernetes.
+  Answer only from the documents, in a few sentences. If the answer isn't there, say so, and add nothing from memory.
