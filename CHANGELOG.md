@@ -3,6 +3,13 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.3.1 · 2026-12-27
+
+### Fixed
+
+- `warmups/handbook.py`, a colleague's handbook app whose two tests were green, had seven mistakes, one for each idea of Week 3. Fixed: it cuts pages at headings with the title in front, keeps the nearest chunks whatever their similarity, tells the model to answer only from the documents, reads the pages again on every run so a changed page is followed, merges the two searches by place instead of adding scores, turns citations on and shows no answer without a source, and its check counts only the 3 chunks the model gets (it counted 30, in a handbook of 23).
+- `tests/test_handbook.py`: 6 new tests, red on the program as it came and green after the fixes. The score-adding fix is checked by reading, because the pretend model can't tell the two apart.
+
 ## v0.3 · 2026-12-27
 
 ### Added

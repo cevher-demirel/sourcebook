@@ -313,6 +313,20 @@ The course site renumbered its days (my Day 18 is its Day 19) and rewrote Week 3
 
 **The rule:** a number needs a baseline and a coin. A difference on a few questions can be luck, and I don't change the questions or the search just to win on these thirty.
 
+### Week 3 checkpoint
+
+A colleague's handbook app: green tests, and seven mistakes, one for each idea of Week 3. I took the fast route: the app committed as it came, then tests that were red on it (6 failed, 2 passed), then the fixed app (8 passed).
+
+- Day 16: it cut every 200 letters, in the middle of sentences, with no title in front.
+- Day 16: a similarity below 0.8 counted as nothing, but a similarity isn't a percentage.
+- Day 15: nothing told the model to answer only from the handbook.
+- Day 17: once the index existed, it never read the pages again, so a changed page kept its old answer.
+- Day 18: it added word points and similarities, so the words always won.
+- Day 20: it named the first page found under every answer, with citations off.
+- Day 21: the model got 3 chunks, but the check looked at 30, in a handbook of 23, so it always said 8 of 8.
+
+**The rule:** green tests only mean the tests didn't look. A silent failure needs a test that was red before the fix.
+
 ## Week 4 · v0.4 · Agents
 
 **What I built:**

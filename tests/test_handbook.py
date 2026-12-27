@@ -87,3 +87,34 @@ def test_the_places_for_cars(desk):
 def test_the_check_counts(desk):
     _, screen = desk("check", PAGES, questions=[("parking", "Where are the places for cars?")])
     assert "The right page: 1 of 1" in screen
+
+
+def test_day15_the_rule_says_only_from_the_documents(desk):
+    got, _ = desk("Where are the places for cars?", PAGES)
+    assert "only from the documents" in got
+
+
+def test_day16_a_piece_has_its_title_in_front(desk):
+    got, _ = desk("Where are the places for cars?", PAGES)
+    assert "Getting to the office > Cars" in got
+
+
+def test_day17_a_low_similarity_still_counts(desk):
+    got, _ = desk("Where can I leave my automobile?", {"parking": PARKING} | MANY)
+    assert "twelve places" in got
+
+
+def test_day18_a_changed_page_is_read_again(desk):
+    desk("When is payday?", PAGES)
+    got, _ = desk("When is payday?", PAGES | {"pay": PAGES["pay"].replace("25th", "28th")})
+    assert "28th" in got
+
+
+def test_day20_no_source_no_answer(desk):
+    _, screen = desk("When does the canteen open?", PAGES, says="At noon.")
+    assert "At noon." not in screen
+
+
+def test_day21_the_check_counts_only_what_claude_gets(desk):
+    _, screen = desk("check", PAGES | MANY, questions=[("parking", "printers coffee plants meetings")])
+    assert "0 of 1" in screen
