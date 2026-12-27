@@ -3,6 +3,13 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.3.2 · 2026-12-27
+
+### Added
+
+- `sourcebook/search.py`: `search(question)` gives the 5 chunks the answer program sends the model, best first, each with its page and text. `uv run python -m sourcebook.search "question"` lists them, and `--text` prints their words too. It's the old `find()` from `sourcebook/__main__.py`, which now imports it.
+- `tests/test_search.py`: 2 tests, no store and no model needed.
+
 ## v0.3.1 · 2026-12-27
 
 ### Fixed

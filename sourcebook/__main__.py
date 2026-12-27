@@ -8,22 +8,11 @@ from pathlib import Path
 import yaml
 
 from llm.client import ask_with_sources
-from sourcebook.ingest import collection
-from sourcebook.retrieve import hybrid
+from sourcebook.search import search
 
 PROMPT = yaml.safe_load(Path("prompts/answer.yaml").read_text(encoding="utf-8"))
 DOCS_SITE = "https://kubernetes.io/docs/"
-DEPTH = 10
 NOTHING = "I can't find that in the docs."
-
-
-def find(question: str, n: int = 5) -> list[dict]:
-    """The top n fused chunks, best first, each with its text and facts."""
-    ids = [chunk_id for chunk_id, _ in hybrid(question, n=n, depth=DEPTH)]
-    records = collection().get(ids=ids, include=["documents", "metadatas"])
-    rows = zip(records["ids"], records["documents"], records["metadatas"], strict=True)
-    found = {chunk_id: {"id": chunk_id, "text": text, **facts} for chunk_id, text, facts in rows}
-    return [found[chunk_id] for chunk_id in ids]
 
 
 def footnotes(parts: list[tuple[str, list[tuple[int, str]]]], pages: list[str]) -> tuple[str, list[dict]]:
@@ -45,8 +34,8 @@ def address(doc_id: str) -> str:
 
 
 def answer(question: str) -> tuple[str, list[dict]]:
-    found = find(question)
-    documents = [(chunk["doc_id"], chunk["text"]) for chunk in found]
+    found = search(question)
+    documents = [(chunk["page"], chunk["text"]) for chunk in found]
     parts = ask_with_sources(
         question,
         documents,
@@ -54,7 +43,7 @@ def answer(question: str) -> tuple[str, list[dict]]:
         model=PROMPT["model"],
         system=PROMPT["system"],
     )
-    return footnotes(parts, [chunk["doc_id"] for chunk in found])
+    return footnotes(parts, [chunk["page"] for chunk in found])
 
 
 def main() -> None:
