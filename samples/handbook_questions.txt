@@ -1,0 +1,8 @@
+parking | Where can I park my car?
+laptop | Someone took my laptop from the train. What now?
+vacation | How many days off do I get each year?
+sick | When do I need a doctor's note?
+pay | On which day is my salary paid?
+expenses | How do I get money back for a train ticket?
+security | What do I do with a strange email asking for my password?
+first-day | What should I bring on my first day?
