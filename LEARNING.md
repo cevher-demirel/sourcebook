@@ -364,3 +364,11 @@ My mentor sent the checkpoint back: the handbook app above was a stand-in, not t
 **One decision + evidence:**
 
 **One thing that broke:**
+
+### The whole corpus (before Week 4)
+
+My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.py` now stores 200 chunks at a time and skips a chunk that is already stored with the same text, so I can stop it and start it again. All 1,792 pages are in: 16,355 chunks, in about 7 hours on my laptop.
+
+- The same 30 questions on the full library: words 16, meaning 14, both 20, both at depth 50 20. On the pods folder alone it was 25, 22, 25 and 24.
+- Both against the baseline, 10 to 1 (a coin: 1 in 100), real. Against meaning 7 to 1 (7 in 100) and against words 4 to 0 (12 in 100): probably better, not proven. Depth 10 against 50, 2 to 2.
+- Part of the drop is a bigger haystack: 57 times more chunks that sound almost right. Part of it is my answer key: it lists only pods pages, and now a task page can answer a question too, and the count calls that a miss. The baseline still reads only the pods pages, so it isn't a fair race any more.

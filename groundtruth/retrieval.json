@@ -2,10 +2,10 @@
  "of": 30,
  "found": {
   "baseline": 11,
-  "words": 25,
-  "meaning": 22,
-  "both": 25,
-  "both50": 24
+  "words": 16,
+  "meaning": 14,
+  "both": 20,
+  "both50": 20
  },
  "questions": {
   "How do I spot which kube-system Pods are static Pods, not normal ones?": {
@@ -24,7 +24,7 @@
   },
   "Why shouldn't I just create a Pod directly in Kubernetes, and what should I use instead?": {
    "baseline": false,
-   "words": true,
+   "words": false,
    "meaning": true,
    "both": true,
    "both50": true
@@ -38,10 +38,10 @@
   },
   "Why does my high-priority pod kill other pods when it can't start for lack of resources?": {
    "baseline": false,
-   "words": true,
+   "words": false,
    "meaning": false,
    "both": false,
-   "both50": true
+   "both50": false
   },
   "My Kubernetes pod with sidecars gets force-killed during shutdown when the main container is slow. Why does that happen?": {
    "baseline": false,
@@ -53,7 +53,7 @@
   "Can I add a container to a Pod that's already running without recreating it?": {
    "baseline": true,
    "words": true,
-   "meaning": true,
+   "meaning": false,
    "both": true,
    "both50": true
   },
@@ -74,20 +74,20 @@
   "Why can't I use kubectl exec to debug my crashed container or minimal image?": {
    "baseline": true,
    "words": true,
-   "meaning": true,
+   "meaning": false,
    "both": true,
    "both50": true
   },
   "My pod stays stuck in Pending with a 'Failed to construct FQDN' error. Why, and what length limit causes it?": {
    "baseline": true,
    "words": true,
-   "meaning": true,
+   "meaning": false,
    "both": true,
-   "both50": true
+   "both50": false
   },
   "How long does Kubernetes wait before it force-kills a pod that is shutting down?": {
    "baseline": true,
-   "words": true,
+   "words": false,
    "meaning": true,
    "both": true,
    "both50": true
@@ -97,7 +97,7 @@
    "words": true,
    "meaning": false,
    "both": true,
-   "both50": false
+   "both50": true
   },
   "In which Kubernetes version did the PodReadyToStartContainers condition become stable?": {
    "baseline": true,
@@ -108,14 +108,14 @@
   },
   "Which pods get killed first when a node runs out of memory?": {
    "baseline": true,
-   "words": true,
+   "words": false,
    "meaning": false,
-   "both": true,
-   "both50": true
+   "both": false,
+   "both50": false
   },
   "My container keeps crashing, and takes longer to come back each time. Why?": {
    "baseline": false,
-   "words": true,
+   "words": false,
    "meaning": true,
    "both": true,
    "both50": true
@@ -143,29 +143,29 @@
   },
   "How often does Kubernetes check my container's health if I don't set it?": {
    "baseline": false,
-   "words": true,
-   "meaning": true,
-   "both": true,
+   "words": false,
+   "meaning": false,
+   "both": false,
    "both50": true
   },
   "Can I make a group of pods start only when all of them can be placed together?": {
    "baseline": false,
-   "words": true,
+   "words": false,
    "meaning": true,
-   "both": true,
+   "both": false,
    "both50": true
   },
   "Can my app find out its own memory limit without calling the cluster?": {
    "baseline": false,
    "words": false,
-   "meaning": true,
-   "both": true,
-   "both50": true
+   "meaning": false,
+   "both": false,
+   "both50": false
   },
   "Can a node run a pod by itself, without the control plane?": {
    "baseline": false,
    "words": true,
-   "meaning": true,
+   "meaning": false,
    "both": true,
    "both50": true
   },
@@ -178,7 +178,7 @@
   },
   "Can I make a pod wait for my own extra check before it counts as ready?": {
    "baseline": false,
-   "words": true,
+   "words": false,
    "meaning": true,
    "both": true,
    "both50": true
@@ -186,7 +186,7 @@
   "Can I make root inside my container not be root on the machine?": {
    "baseline": false,
    "words": true,
-   "meaning": true,
+   "meaning": false,
    "both": true,
    "both50": true
   },
@@ -199,10 +199,10 @@
   },
   "What do I need so a planned node upgrade doesn't take down all copies of my app?": {
    "baseline": false,
-   "words": true,
-   "meaning": true,
-   "both": true,
-   "both50": true
+   "words": false,
+   "meaning": false,
+   "both": false,
+   "both50": false
   },
   "Can I restart my helper container without restarting the main app?": {
    "baseline": false,
