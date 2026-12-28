@@ -372,3 +372,15 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 - The same 30 questions on the full library: words 16, meaning 14, both 20, both at depth 50 20. On the pods folder alone it was 25, 22, 25 and 24.
 - Both against the baseline, 10 to 1 (a coin: 1 in 100), real. Against meaning 7 to 1 (7 in 100) and against words 4 to 0 (12 in 100): probably better, not proven. Depth 10 against 50, 2 to 2.
 - Part of the drop is a bigger haystack: 57 times more chunks that sound almost right. Part of it is my answer key: it lists only pods pages, and now a task page can answer a question too, and the count calls that a miss. The baseline still reads only the pods pages, so it isn't a fair race any more.
+
+### Day 22
+
+**A workflow:** Claude writes one search for each part of the question (`prompts/searches.yaml`), my code keeps at most three (or the question itself if there are none), runs each one with `hybrid` and joins them with `rrf` (`sourcebook/workflow.py`), and Claude answers from the top 8 chunks with sources. `uv run python -m sourcebook "..."` now answers this way. `groundtruth/ways.py` compares it with one search.
+
+- The missing half: "How long does Kubernetes wait before it kills a pod, and when do init containers run?" With one search, all five chunks were about init containers, and the answer said the docs don't say how long. With the workflow, Claude searched for "pod termination grace period seconds" and "init containers run before app containers", and both halves came back with sources (30 seconds).
+- Two questions in one (15 pairs): the workflow found both pages 6 times, one search only 2 (4 to 0, a coin 12 in 100). The answer key still lists only pods pages, so both numbers are lower than the truth, and two workflow answers were cut off at 1,024 tokens.
+- Single questions (30): the workflow 25, one search 19 (8 to 2, a coin 11 in 100). It looks slightly better, not dramatically, and I can't claim it yet. It won two of my Day 21 "lost by everyone" questions (debugging container, last evicted), because Claude rewrote my words into the docs' words. It also lost two that one search found.
+- It costs more: 7.9 cents instead of 5.3 per 100 answers, and 3.6 seconds instead of 2.3.
+- A loss I read: for the CVE, Claude added words from its memory ("symlink volume subpath"), and the search went to the volumes page, which never names the CVE. The other half of that pair was probably right, from a page my answer key doesn't list.
+
+**The rule:** a step that calls a model has to earn its price. Count it both ways, and read the losses before believing the number.

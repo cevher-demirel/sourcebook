@@ -1,0 +1,81 @@
+{
+ "of": 15,
+ "found": {
+  "one search": 2,
+  "workflow": 6
+ },
+ "calls": {
+  "one search": 15,
+  "workflow": 30
+ },
+ "cents": {
+  "one search": 0.89,
+  "workflow": 1.32
+ },
+ "seconds": {
+  "one search": 2.7,
+  "workflow": 4.1
+ },
+ "questions": {
+  "How do I spot which kube-system Pods are static Pods, not normal ones? Which Pod fields can I expose to a container using fieldRef?": {
+   "one search": false,
+   "workflow": true
+  },
+  "Why shouldn't I just create a Pod directly in Kubernetes, and what should I use instead? Why does my pod show CrashLoopBackOff in kubectl status over and over?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Why does my high-priority pod kill other pods when it can't start for lack of resources? My Kubernetes pod with sidecars gets force-killed during shutdown when the main container is slow. Why does that happen?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Can I add a container to a Pod that's already running without recreating it? What happens to my Pod if the PodGroup it names isn't created yet?": {
+   "one search": false,
+   "workflow": false
+  },
+  "What happens in Kubernetes if a container has no probe configured for a health check? Why can't I use kubectl exec to debug my crashed container or minimal image?": {
+   "one search": true,
+   "workflow": true
+  },
+  "My pod stays stuck in Pending with a 'Failed to construct FQDN' error. Why, and what length limit causes it? How long does Kubernetes wait before it force-kills a pod that is shutting down?": {
+   "one search": false,
+   "workflow": true
+  },
+  "What is CVE-2021-25741? In which Kubernetes version did the PodReadyToStartContainers condition become stable?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Which pods get killed first when a node runs out of memory? My container keeps crashing, and takes longer to come back each time. Why?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Can I give a debugging container its own network port or memory limit? Do my setup containers run one after another or all at the same time?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Why doesn't Kubernetes restart my slow app while it is still starting up? How often does Kubernetes check my container's health if I don't set it?": {
+   "one search": false,
+   "workflow": true
+  },
+  "Can I make a group of pods start only when all of them can be placed together? Can my app find out its own memory limit without calling the cluster?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Can a node run a pod by itself, without the control plane? How can two containers in the same pod talk to each other?": {
+   "one search": true,
+   "workflow": true
+  },
+  "Can I make a pod wait for my own extra check before it counts as ready? Can I make root inside my container not be root on the machine?": {
+   "one search": false,
+   "workflow": true
+  },
+  "What do I need to set so my pod is the last one evicted when a machine runs short? What do I need so a planned node upgrade doesn't take down all copies of my app?": {
+   "one search": false,
+   "workflow": false
+  },
+  "Can I restart my helper container without restarting the main app? How do I make my pod run only on certain machines?": {
+   "one search": false,
+   "workflow": false
+  }
+ }
+}

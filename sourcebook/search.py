@@ -4,6 +4,7 @@ uv run python -m sourcebook.search "How long does Kubernetes wait before it forc
 uv run python -m sourcebook.search --text "How long does Kubernetes wait before it force-kills a pod?"
 """
 import sys
+from collections.abc import Callable
 
 from sourcebook.ingest import collection
 from sourcebook.retrieve import hybrid
@@ -12,9 +13,14 @@ DEPTH = 10
 SHOWN = 5
 
 
-def search(question: str, n: int = SHOWN, depth: int = DEPTH) -> list[dict]:
-    """The top n chunks, best first, each with its page, text and facts."""
-    ids = [chunk_id for chunk_id, _ in hybrid(question, n=n, depth=depth)]
+def one_search(question: str) -> list[str]:
+    """The IDs of the top chunks for the question as it is, best first."""
+    return [chunk_id for chunk_id, _ in hybrid(question, n=SHOWN, depth=DEPTH)]
+
+
+def search(question: str, ranked: Callable[[str], list[str]] = one_search) -> list[dict]:
+    """The chunks that ranked gives for the question, best first, each with its page, text and facts."""
+    ids = ranked(question)
     records = collection().get(ids=ids, include=["documents", "metadatas"])
     rows = zip(records["ids"], records["documents"], records["metadatas"], strict=True)
     found = {

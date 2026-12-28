@@ -8,7 +8,8 @@ from pathlib import Path
 import yaml
 
 from llm.client import ask_with_sources
-from sourcebook.search import search
+from sourcebook.search import one_search, search
+from sourcebook.workflow import in_steps
 
 PROMPT = yaml.safe_load(Path("prompts/answer.yaml").read_text(encoding="utf-8"))
 DOCS_SITE = "https://kubernetes.io/docs/"
@@ -33,8 +34,8 @@ def address(doc_id: str) -> str:
     return f"{DOCS_SITE}{doc_id.removesuffix('/_index')}/"
 
 
-def answer(question: str) -> tuple[str, list[dict]]:
-    found = search(question)
+def answer(question: str, ranked=one_search) -> tuple[str, list[dict]]:
+    found = search(question, ranked)
     documents = [(chunk["page"], chunk["text"]) for chunk in found]
     parts = ask_with_sources(
         question,
@@ -50,7 +51,7 @@ def main() -> None:
     question = " ".join(sys.argv[1:])
     if not question:
         sys.exit('Ask something: uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"')
-    said, sources = answer(question)
+    said, sources = answer(question, ranked=in_steps)
     print(said)
     for number, source in enumerate(sources, start=1):
         print(f"\n[{number}] {address(source['page'])}")
