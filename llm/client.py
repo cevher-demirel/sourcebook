@@ -231,3 +231,13 @@ def log_failure(exc: Exception, latency: float, request: dict, attempt: int, ret
             "retrying": retrying,
         }
     )
+
+
+def run_tool(functions: dict, call) -> dict:
+    """Run the tool Claude asked for. An error goes back to Claude as a result, so it can try something else."""
+    result = {"type": "tool_result", "tool_use_id": call.id}
+    try:
+        found = functions[call.name](**call.input)
+    except Exception as problem:  # noqa: BLE001
+        return result | {"content": f"Error: {problem}", "is_error": True}
+    return result | {"content": found if isinstance(found, list) else str(found)}

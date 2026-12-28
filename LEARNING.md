@@ -349,22 +349,6 @@ My mentor sent the checkpoint back: the handbook app above was a stand-in, not t
 
 **One thing that broke:**
 
-## Week 5 · v0.5 · Evaluation and ops
-
-**What I built:**
-
-**One decision + evidence:**
-
-**One thing that broke:**
-
-## Week 6 · v0.6 · Safety, ML and the ship gate
-
-**What I built:**
-
-**One decision + evidence:**
-
-**One thing that broke:**
-
 ### The whole corpus (before Week 4)
 
 My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.py` now stores 200 chunks at a time and skips a chunk that is already stored with the same text, so I can stop it and start it again. All 1,792 pages are in: 16,355 chunks, in about 7 hours on my laptop.
@@ -384,3 +368,32 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 - A loss I read: for the CVE, Claude added words from its memory ("symlink volume subpath"), and the search went to the volumes page, which never names the CVE. The other half of that pair was probably right, from a page my answer key doesn't list.
 
 **The rule:** a step that calls a model has to earn its price. Count it both ways, and read the losses before believing the number.
+
+### Day 23
+
+**An agent:** Claude gets my search as a tool (`sourcebook/agent/loop.py`). It searches, reads what it found, and decides what to search next, until it has the answer. My code runs each search, sends the results back with citations on, and stops after 8 steps. `uv run python -m sourcebook --team --agent "..."`.
+
+- What my agent can do that my workflow can't: search for a name it has just read. "Customers can't pay. Who do I call?": the payments page says "the Falcon team", so it searched "Falcon team contact" and found Carmen Ortiz. The workflow writes its searches before reading anything, so none of them could say Falcon.
+- Who is on call (15 questions from the course, with `--team`): one search 0, workflow 0, agent 13. 13 to 0, a coin less than 1 in 100: real. It costs about 17.7 cents per 100 answers, three times the workflow, because each step sends everything found so far again.
+- A loss I read: for the shoes question it found the Heron team and searched for it, but its answer had no citation, so my "no source, no answer" rule showed nothing. Strict, but safer than a made-up name.
+- Two questions in one (my 15 pairs): workflow 7, agent 7, 1 to 1. Both halves can be searched from the start, so the agent mostly asked for both searches at once, just like the workflow, for a bit more money. So I keep the workflow as the default, and use the agent only with `--agent`.
+- A question with no answer ("Who looks after the parking garage?"): two searches, then "I can't find that in the docs", on its own, before my limit of 8.
+- The team's pages are only searched with `--team`, which only I can type; Claude can't open them itself. They stay out of git. My ingest now only deletes stale chunks inside the folders it reads, so adding the team's pages couldn't wipe the Kubernetes docs.
+
+**The rule:** can I write all the searches before reading anything? Then one search or a workflow. If only the first result can tell me what comes next, an agent.
+
+## Week 5 · v0.5 · Evaluation and ops
+
+**What I built:**
+
+**One decision + evidence:**
+
+**One thing that broke:**
+
+## Week 6 · v0.6 · Safety, ML and the ship gate
+
+**What I built:**
+
+**One decision + evidence:**
+
+**One thing that broke:**

@@ -13,14 +13,17 @@ DEPTH = 10
 SHOWN = 5
 
 
-def one_search(question: str) -> list[str]:
+def one_search(question: str, team: bool = False) -> list[str]:
     """The IDs of the top chunks for the question as it is, best first."""
-    return [chunk_id for chunk_id, _ in hybrid(question, n=SHOWN, depth=DEPTH)]
+    return [chunk_id for chunk_id, _ in hybrid(question, n=SHOWN, depth=DEPTH, team=team)]
 
 
-def search(question: str, ranked: Callable[[str], list[str]] = one_search) -> list[dict]:
-    """The chunks that ranked gives for the question, best first, each with its page, text and facts."""
-    ids = ranked(question)
+def search(question: str, ranked: Callable[..., list[str]] = one_search, team: bool = False) -> list[dict]:
+    """The chunks that ranked gives for the question, best first, each with its page, text and facts.
+
+    The team's pages are only searched with team=True, which comes from the command line.
+    """
+    ids = ranked(question, team=team)
     records = collection().get(ids=ids, include=["documents", "metadatas"])
     rows = zip(records["ids"], records["documents"], records["metadatas"], strict=True)
     found = {

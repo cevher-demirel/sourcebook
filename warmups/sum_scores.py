@@ -8,7 +8,7 @@ from sourcebook.retrieve import keyword_index, tokenize
 question = sys.argv[1]
 records = collection().get(include=["embeddings"])
 cosine = dict(zip(records["ids"], (records["embeddings"] @ embed_question(question)).tolist(), strict=True))
-ids, index = keyword_index()
+ids, _, index = keyword_index()
 bm25 = dict(zip(ids, index.get_scores(tokenize(question)), strict=True))
 total = sorted(ids, key=lambda chunk_id: cosine[chunk_id] + bm25[chunk_id], reverse=True)
 print(f"cosine from {min(cosine.values()):.3f} to {max(cosine.values()):.3f}")

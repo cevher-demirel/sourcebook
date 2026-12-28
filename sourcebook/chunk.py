@@ -8,6 +8,7 @@ from pathlib import Path
 from sourcebook.parse import parse
 
 DOCS = Path("data/docs")
+TEAM = Path("data/team")
 OUT = Path("data/index/chunks.jsonl")
 MAX_WORDS = 180  # 220 let tables and command output pass the embedding model's 512 tokens
 OVERLAP_WORDS = 30
@@ -47,8 +48,16 @@ def pack(body: str) -> list[str]:
     return chunks
 
 
+def doc_id_of(path: Path) -> str:
+    """A Kubernetes page keeps its path inside data/docs; a team page gets team/ in front."""
+    for root, prefix in ((DOCS, ""), (TEAM, "team/")):
+        if path.is_relative_to(root):
+            return prefix + path.relative_to(root).with_suffix("").as_posix()
+    raise ValueError(f"{path} is neither in {DOCS} nor in {TEAM}")
+
+
 def chunk_document(path: Path) -> list[dict]:
-    doc_id = path.relative_to(DOCS).with_suffix("").as_posix()
+    doc_id = doc_id_of(path)
     title, text = parse(path)
     rows = []
     for section_path, body in sections(text):

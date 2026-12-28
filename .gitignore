@@ -36,3 +36,5 @@ results/scratch/
 .vscode/
 # Call logs: output from llm/client.py, not source
 logs/
+# The team's pages from the course (uv run start 23): not ours to publish
+data/team/

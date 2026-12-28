@@ -1,0 +1,100 @@
+{
+ "of": 15,
+ "found": {
+  "one search": 0,
+  "workflow": 0,
+  "agent": 13
+ },
+ "calls": {
+  "one search": 15,
+  "workflow": 30,
+  "agent": 54
+ },
+ "cents": {
+  "one search": 0.57,
+  "workflow": 0.87,
+  "agent": 2.66
+ },
+ "seconds": {
+  "one search": 2.1,
+  "workflow": 3.1,
+  "agent": 4.3
+ },
+ "questions": {
+  "Customers can't pay. Who do I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "Nobody gets into their account any more. Who is on call for that?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "The things that people put into their cart are gone. Who can I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "When I look for shoes in the shop, nothing comes up. Who do I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": false
+  },
+  "No parcel gets a label any more. Who is on call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "People have ordered things that we don't have any more. Who do I call about that?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "Customers don't get any messages from us. Who can I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "The bills have the wrong tax on them. Who is on call for the program that writes them?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "All product photos are blurry. Who do I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "There's an insult under one of our products. Who can hide it tonight?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "The code of a gift card isn't accepted. Who can I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "Somebody has sent their shoes back and hasn't got any money. Who is on call for that?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "The sale has begun, and everything still has the old price. Who do I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "The management didn't get its numbers this morning. Who can I call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": true
+  },
+  "Customers can't write to support, because the window for it doesn't open. Who is on call?": {
+   "one search": false,
+   "workflow": false,
+   "agent": false
+  }
+ }
+}

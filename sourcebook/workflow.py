@@ -47,13 +47,13 @@ def searches_for(question: str) -> list[str]:
     return kept[:MOST] or [question]
 
 
-def run(searches: list[str], n: int = ENOUGH) -> list[str]:
-    lists = [[chunk_id for chunk_id, _ in hybrid(one, n=EACH, depth=EACH)] for one in searches]
+def run(searches: list[str], n: int = ENOUGH, team: bool = False) -> list[str]:
+    lists = [[chunk_id for chunk_id, _ in hybrid(one, n=EACH, depth=EACH, team=team)] for one in searches]
     return [chunk_id for chunk_id, _ in rrf(lists)][:n]
 
 
-def in_steps(question: str, n: int = ENOUGH) -> list[str]:
-    return run(searches_for(question), n)
+def in_steps(question: str, n: int = ENOUGH, team: bool = False) -> list[str]:
+    return run(searches_for(question), n, team)
 
 
 def main() -> None:

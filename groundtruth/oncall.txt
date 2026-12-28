@@ -1,0 +1,17 @@
+# Who is on call? The name that the answer needs, and then the question. The pages are in data/team.
+
+Carmen Ortiz | Customers can't pay. Who do I call?
+Tomás Rivera | Nobody gets into their account any more. Who is on call for that?
+Grace Kim | The things that people put into their cart are gone. Who can I call?
+Omar Haddad | When I look for shoes in the shop, nothing comes up. Who do I call?
+Ingrid Solberg | No parcel gets a label any more. Who is on call?
+Daniel Okafor | People have ordered things that we don't have any more. Who do I call about that?
+Mei Tanaka | Customers don't get any messages from us. Who can I call?
+Lucas Moreau | The bills have the wrong tax on them. Who is on call for the program that writes them?
+Aisha Bello | All product photos are blurry. Who do I call?
+Peter Novak | There's an insult under one of our products. Who can hide it tonight?
+Sofia Rossi | The code of a gift card isn't accepted. Who can I call?
+Ben Carter | Somebody has sent their shoes back and hasn't got any money. Who is on call for that?
+Leila Aziz | The sale has begun, and everything still has the old price. Who do I call?
+Jonas Weber | The management didn't get its numbers this morning. Who can I call?
+Nora Lindqvist | Customers can't write to support, because the window for it doesn't open. Who is on call?

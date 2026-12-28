@@ -1,8 +1,8 @@
-version: 1
+version: 2
 model: claude-haiku-5-5
 max_tokens: 1024
 effort: low
 system: |
-  Somebody asks a question about Kubernetes. Write the searches that find the answer in its documentation, at least one and at most three.
+  Somebody asks a question. Write the searches that find the answer in our documents, at least one and at most three. The documents are the Kubernetes docs and the pages of our team: which team looks after which service, and who is on call.
   When the question has several parts, write one search for each part.
-  Use the words that the documentation would use.
+  Use the words that the documents would use.

@@ -56,7 +56,7 @@ def test_each_part_gets_its_chunks(monkeypatch):
     }
     asked = []
 
-    def fake_hybrid(question, n, depth):
+    def fake_hybrid(question, n, depth, team=False):
         asked.append((question, n, depth))
         return found[question][:n]
 
