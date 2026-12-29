@@ -1,0 +1,68 @@
+[
+ {
+  "card": {
+   "name": "lookup",
+   "description": "Looks up a name.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  },
+  "of": 15,
+  "right": 3,
+  "errors": 22,
+  "steps": 65,
+  "cents": 2.72
+ },
+ {
+  "card": {
+   "name": "on_call_today",
+   "description": "Says who is on call today for one team, with their phone number.\n\nUse it when someone asks who to call: the documents say which team looks after a service,\nbut not who is on call, because that changes every few days.\nThe team is its name alone, like Falcon, not \"Falcon team\" and not a service like payments.\nIf you only know the service, search the documents first: its page names the team.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "team"
+    ]
+   }
+  },
+  "of": 15,
+  "right": 13,
+  "errors": 0,
+  "steps": 55,
+  "cents": 2.18
+ },
+ {
+  "card": {
+   "name": "on_call_today",
+   "description": "Says who is on call today for one team, with their phone number.\n\nUse it when someone asks who to call: the documents say which team looks after a service,\nbut not who is on call, because that changes every few days.\nThe team is its name alone, like Falcon, not \"Falcon team\" and not a service like payments.\nIf you only know the service, search the documents first: its page names the team.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "team"
+    ]
+   }
+  },
+  "of": 15,
+  "right": 14,
+  "errors": 0,
+  "steps": 54,
+  "cents": 1.91
+ }
+]

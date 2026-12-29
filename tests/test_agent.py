@@ -4,9 +4,8 @@ import pytest
 
 import sourcebook.__main__ as app
 from groundtruth import three_ways
-from llm.client import run_tool
 from sourcebook import retrieve
-from sourcebook.agent import loop
+from sourcebook.agent import loop, tools
 
 PAYMENTS = {"page": "team/services/payments", "text": "Payments is looked after by the Falcon team."}
 FALCON = {"page": "team/on-call/falcon", "text": "On call for Falcon: Carmen Ortiz, 512-555-0143."}
@@ -25,6 +24,11 @@ def says(text, source=None, quote=None):
     return Block(stop_reason="end_turn", content=[Block(type="text", text=text, citations=cites)])
 
 
+@pytest.fixture(autouse=True)
+def tool_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "LOG", tmp_path / "tools.jsonl")
+
+
 @pytest.fixture
 def claude(monkeypatch):
     sent, searched = [], []
@@ -41,7 +45,7 @@ def claude(monkeypatch):
             return [FALCON] if "Falcon" in query else [PAYMENTS]
 
         monkeypatch.setattr(loop, "send", fake_send)
-        monkeypatch.setattr(loop, "search", fake_search)
+        monkeypatch.setattr(tools, "search", fake_search)
         return sent, searched
 
     return script
@@ -101,29 +105,6 @@ def test_no_answer_after_eight_steps_means_nothing(monkeypatch):
     assert app.agent_answer("Who looks after the parking garage?") == (app.NOTHING, [])
 
 
-def test_every_chunk_goes_back_quotable():
-    block = loop.with_citations(FALCON)
-    assert block["type"] == "search_result"
-    assert block["source"] == "team/on-call/falcon"
-    assert block["citations"] == {"enabled": True}
-    assert block["content"] == [{"type": "text", "text": FALCON["text"]}]
-
-
-def test_an_error_in_a_tool_is_an_answer_too():
-    call = Block(id="call0", name="search_docs", input={"query": "x"})
-
-    def broken(query):
-        raise ValueError("the store is closed")
-
-    result = run_tool({"search_docs": broken}, call)
-    assert result == {
-        "type": "tool_result",
-        "tool_use_id": "call0",
-        "content": "Error: the store is closed",
-        "is_error": True,
-    }
-
-
 def test_numbers_follow_pages_and_keep_the_same_words():
     parts = [
         ("Falcon looks after payments.", [("team/services/payments", "the Falcon team")]),
@@ -137,6 +118,7 @@ def test_numbers_follow_pages_and_keep_the_same_words():
 def test_a_team_page_has_no_kubernetes_address():
     assert app.address("team/on-call/falcon") == "team/on-call/falcon"
     assert app.address("concepts/workloads/pods/_index") == "https://kubernetes.io/docs/concepts/workloads/pods/"
+    assert app.address("lookup") == "lookup (live, from the tool)"
 
 
 def test_keyword_search_hides_team_pages_without_team(monkeypatch):
@@ -181,3 +163,34 @@ def test_the_flags_stay_out_of_the_question(monkeypatch, capsys):
     app.main()
     assert asked == [("Customers can't pay.", True, True)]
     assert "team/on-call/falcon" in capsys.readouterr().out
+
+
+def test_the_schedule_is_a_tool_only_with_team(monkeypatch):
+    offered = []
+
+    def fake_send(messages, **options):
+        offered.append([card["name"] for card in options["tools"]])
+        return says("I can't find that.")
+
+    monkeypatch.setattr(loop, "send", fake_send)
+    loop.research("Who do I call?", team=False)
+    loop.research("Who do I call?", team=True)
+    assert offered == [["search_docs"], ["search_docs", tools.tools_for(True)[1].__name__]]
+
+
+def test_after_a_wrong_name_claude_can_try_again(claude, monkeypatch):
+    def lookup(name):
+        return {"Falcon": "Carmen Ortiz, 512-555-0143"}[name]
+
+    search_docs = tools.tools_for(True)[0]
+    monkeypatch.setattr(loop, "tools_for", lambda team: [search_docs, lookup])
+    asking = [
+        Block(stop_reason="tool_use", content=[Block(type="tool_use", id=f"call{n}", name="lookup", input={"name": name})])
+        for n, name in enumerate(["payments", "Falcon"])
+    ]
+    sent, _ = claude(*asking, says("Call Carmen Ortiz.", "lookup", "Carmen Ortiz, 512-555-0143"))
+    parts = loop.research("Customers can't pay. Who do I call?", team=True)
+    first, second = sent[1][-1]["content"][0], sent[2][-1]["content"][0]
+    assert first["is_error"] is True and "payments" in first["content"]
+    assert "Carmen Ortiz" in second["content"][0]["content"][0]["text"]
+    assert parts == [("Call Carmen Ortiz.", [("lookup", "Carmen Ortiz, 512-555-0143")])]

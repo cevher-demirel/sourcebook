@@ -40,6 +40,8 @@ def footnotes(parts: list[tuple[str, list[tuple[int, str]]]], pages: list[str]) 
 
 
 def address(doc_id: str) -> str:
+    if "/" not in doc_id:
+        return f"{doc_id} (live, from the tool)"
     if doc_id.startswith("team/"):
         return doc_id
     return f"{DOCS_SITE}{doc_id.removesuffix('/_index')}/"

@@ -382,6 +382,17 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 **The rule:** can I write all the searches before reading anything? Then one search or a workflow. If only the first result can tell me what comes next, an agent.
 
+### Day 24
+
+**A second tool, with live data:** the on-call pages are gone, because who is on call changes by the day. It now lives only in `data/team/schedule.csv`, and the agent gets a second tool to read it, only with `--team`. Claude never sees the code, only the card: the function's name, its arguments and its docstring. `sourcebook/agent/tools.py` now makes each card from the function itself, and logs every tool call to `logs/tools.jsonl`.
+
+- The bare card, `lookup(name)`: "Looks up a name.": 3 of 15 right, 22 failed calls, 65 steps, 2.72 cents. Claude tried "Falcon team", "payments", "warehouse"; the schedule only has "Falcon".
+- The new card (written with Claude Code), `on_call_today(team)`: what it does, when to use it, what a team name looks like, and what to do if you only know the service. A wrong name gets an error that says the same. It answers in a full sentence, so Claude can quote it. 13 of 15, 0 errors, 55 steps, 2.18 cents. The function still finds the same line.
+- One of the two losses was Windows, not Claude: Python read "Tomás" as "TomÃ¡s". With `$env:PYTHONUTF8 = "1"`: 14 of 15, 0 errors, 54 steps, 1.91 cents. The last loss had the right team, but no source, so my Day 20 rule hid it.
+- Better words cost less, not more: the card is sent with every step, but a failed call costs a whole step.
+
+**The rule:** for Claude, a tool's docstring is a prompt. Write it for a new colleague who can't see the code: what it does, when to use it, and what the argument looks like.
+
 ## Week 5 · v0.5 · Evaluation and ops
 
 **What I built:**
