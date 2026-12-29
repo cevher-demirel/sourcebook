@@ -5,10 +5,11 @@ import pytest
 import sourcebook.__main__ as app
 from groundtruth import three_ways
 from sourcebook import retrieve
-from sourcebook.agent import loop, tools
+from sourcebook.agent import loop, tools, trace
 
 PAYMENTS = {"page": "team/services/payments", "text": "Payments is looked after by the Falcon team."}
 FALCON = {"page": "team/on-call/falcon", "text": "On call for Falcon: Carmen Ortiz, 512-555-0143."}
+USAGE = {"model": "claude-haiku-5-5", "usage": Block(input_tokens=100, output_tokens=10)}
 
 
 def wants(*queries):
@@ -16,16 +17,17 @@ def wants(*queries):
         Block(type="tool_use", id=f"call{n}", name="search_docs", input={"query": query})
         for n, query in enumerate(queries)
     ]
-    return Block(stop_reason="tool_use", content=calls)
+    return Block(stop_reason="tool_use", content=calls, **USAGE)
 
 
 def says(text, source=None, quote=None):
     cites = [Block(source=source, cited_text=quote)] if source else []
-    return Block(stop_reason="end_turn", content=[Block(type="text", text=text, citations=cites)])
+    return Block(stop_reason="end_turn", content=[Block(type="text", text=text, citations=cites)], **USAGE)
 
 
 @pytest.fixture(autouse=True)
-def tool_log(tmp_path, monkeypatch):
+def logs_elsewhere(tmp_path, monkeypatch):
+    monkeypatch.setattr(trace, "TRACE", tmp_path / "trace.jsonl")
     monkeypatch.setattr(tools, "LOG", tmp_path / "tools.jsonl")
 
 
@@ -82,6 +84,7 @@ def test_claude_cannot_open_the_team_pages(claude):
         Block(
             stop_reason="tool_use",
             content=[Block(type="tool_use", id="call0", name="search_docs", input={"query": "Falcon", "team": True})],
+            **USAGE,
         ),
         says("I can't find that."),
     )
@@ -90,11 +93,11 @@ def test_claude_cannot_open_the_team_pages(claude):
     assert sent[1][-1]["content"][0]["is_error"] is True
 
 
-def test_it_stops_after_eight_steps(claude):
-    sent, _ = claude(*[wants(f"search {n}") for n in range(20)])
-    with pytest.raises(loop.NoText):
-        loop.research("Who looks after the parking garage?")
-    assert len(sent) == loop.STEPS
+def test_the_last_step_is_the_last_call(claude):
+    most = loop.LIMITS["steps"]
+    sent, _ = claude(*[wants(f"search {n}") for n in range(most - 1)], says("What I found so far."))
+    loop.research("Who looks after the parking garage?")
+    assert len(sent) == most
 
 
 def test_no_answer_after_eight_steps_means_nothing(monkeypatch):
@@ -146,7 +149,7 @@ def test_an_unknown_option_stops_sourcebook(monkeypatch):
 
 
 def test_an_answer_that_was_cut_off_is_no_answer(claude):
-    claude(Block(stop_reason="max_tokens", content=[Block(type="text", text="Call Carm", citations=[])]))
+    claude(Block(stop_reason="max_tokens", content=[Block(type="text", text="Call Carm", citations=[])], **USAGE))
     with pytest.raises(loop.NoText):
         loop.research("Customers can't pay. Who do I call?", team=True)
 
@@ -175,7 +178,8 @@ def test_the_schedule_is_a_tool_only_with_team(monkeypatch):
     monkeypatch.setattr(loop, "send", fake_send)
     loop.research("Who do I call?", team=False)
     loop.research("Who do I call?", team=True)
-    assert offered == [["search_docs"], ["search_docs", tools.tools_for(True)[1].__name__]]
+    assert offered == [["search_docs"], [tool.__name__ for tool in tools.tools_for(True)]]
+    assert len(offered[1]) == 3
 
 
 def test_after_a_wrong_name_claude_can_try_again(claude, monkeypatch):
@@ -185,7 +189,7 @@ def test_after_a_wrong_name_claude_can_try_again(claude, monkeypatch):
     search_docs = tools.tools_for(True)[0]
     monkeypatch.setattr(loop, "tools_for", lambda team: [search_docs, lookup])
     asking = [
-        Block(stop_reason="tool_use", content=[Block(type="tool_use", id=f"call{n}", name="lookup", input={"name": name})])
+        Block(stop_reason="tool_use", content=[Block(type="tool_use", id=f"call{n}", name="lookup", input={"name": name})], **USAGE)
         for n, name in enumerate(["payments", "Falcon"])
     ]
     sent, _ = claude(*asking, says("Call Carmen Ortiz.", "lookup", "Carmen Ortiz, 512-555-0143"))

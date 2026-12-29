@@ -393,6 +393,18 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 **The rule:** for Claude, a tool's docstring is a prompt. Write it for a new colleague who can't see the code: what it does, when to use it, and what the argument looks like.
 
+### Day 25
+
+**A trace, a budget and a yes:** every step of a run now leaves a line in `logs/trace.jsonl` (which tool, what came back, what it cost, and why the run ended); `uv run python -m sourcebook.agent.trace` shows it. Each question has a budget of steps, cents and seconds. When one is used up, Claude gets one last call without tools and answers with what it has found. A third tool, `send_message`, only runs after I've read the whole message and typed `y`.
+
+- My agent must never do three kinds of thing by itself. It never opens private documents: only my `--team` does that. It never sends a message without my yes, because nobody can take a message back. And it never gets a tool that pays or deletes at all. The yes lives in my code, not in the prompt: a prompt is followed most of the time, code every time, and a text the agent reads could tell it to skip asking.
+- The whole list ("Which team looks after which service?"): 8 of 15. The trace showed why: five searches with almost the same words, and the same 8 pages came back each time. It stopped by itself after 4 steps, 0.21 cents. A bigger budget wouldn't help; a search for the five best chunks isn't a tool for a complete list.
+- My limits: the most a finished run used on my 15 on-call questions was 6 steps, 0.34 cents, 6.2 seconds (14 of 15 right). I chose 10 steps, 1 cent and 30 seconds: above that, but not ten times as much.
+- A limit at work: with 3 steps, it named the Raven team with a source and said what was still missing (the person), instead of "I can't find that in the docs."
+- No and yes: after `n`, nothing was sent and Claude said so. After `y`, one message to the Falcon team landed in `logs/outbox`.
+
+**The rule:** an agent may read by itself. Anything other people see, or that can't be undone, needs a yes from a person, checked in code.
+
 ## Week 5 · v0.5 · Evaluation and ops
 
 **What I built:**

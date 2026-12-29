@@ -56,11 +56,12 @@ def test_the_search_card_keeps_its_three_sentences():
     assert "also for a name that you've just read" in " ".join(card["description"].split())
 
 
-def test_the_second_tool_comes_only_with_team():
+def test_the_other_tools_come_only_with_team():
     assert [tool.__name__ for tool in tools.tools_for(False)] == ["search_docs"]
     with_team = tools.tools_for(True)
-    assert len(with_team) == 2
+    assert len(with_team) == 3
     assert with_team[1].__module__ == "sourcebook.agent.schedule"
+    assert with_team[2].__name__ == "send_message"
 
 
 def test_whose_pages_the_search_sees_is_my_code(monkeypatch):

@@ -60,9 +60,19 @@ def answer(question: str, ranked=one_search, team: bool = False) -> tuple[str, l
     return footnotes(parts, [chunk["page"] for chunk in found])
 
 
+def yes_or_no(tool: str, arguments: dict) -> bool:
+    print(f"\nThe agent wants to use {tool}:")
+    for name, value in arguments.items():
+        print(f"  {name}: {value}")
+    try:
+        return input("Do it? [y/N] ").strip().lower() == "y"
+    except EOFError:
+        return False
+
+
 def agent_answer(question: str, team: bool = False, show: bool = False) -> tuple[str, list[dict]]:
     try:
-        return numbered(research(question, team, show))
+        return numbered(research(question, team, show, yes_or_no if show else None))
     except NoText:
         return NOTHING, []
 

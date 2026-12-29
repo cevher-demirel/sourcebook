@@ -4,10 +4,13 @@ import json
 import sys
 from pathlib import Path
 
+from sourcebook.agent.messages import send_message
 from sourcebook.agent.schedule import on_call_today
 from sourcebook.search import search
 
 LOG = Path("logs/tools.jsonl")
+ASK_FIRST = {"send_message"}
+NO = "The user said no, so nothing was sent."
 
 
 def as_source(name: str, text: str) -> dict:
@@ -29,7 +32,7 @@ def tools_for(team: bool) -> list:
         """
         return [as_source(chunk["page"], chunk["text"]) for chunk in search(query, team=team)]
 
-    return [search_docs, on_call_today] if team else [search_docs]
+    return [search_docs, on_call_today, send_message] if team else [search_docs]
 
 
 def card_of(function) -> dict:
@@ -48,15 +51,23 @@ def _log(line: dict) -> None:
         f.write(json.dumps(line) + "\n")
 
 
-def run(tools: list, call, show: bool = False) -> dict:
+def allowed(call, ask) -> bool:
+    return call.name not in ASK_FIRST or bool(ask and ask(call.name, call.input))
+
+
+def run(tools: list, call, show: bool = False, ask=None) -> dict:
     result, problem = {"type": "tool_result", "tool_use_id": call.id}, None
     try:
-        found = {tool.__name__: tool for tool in tools}[call.name](**call.input)
-        if isinstance(found, str):
-            found = [as_source(call.name, found)]
-        result["content"] = found or "Nothing found."
+        if not allowed(call, ask):
+            problem = NO
+        else:
+            found = {tool.__name__: tool for tool in tools}[call.name](**call.input)
+            if isinstance(found, str):
+                found = [as_source(call.name, found)]
+            result["content"] = found or "Nothing found."
     except Exception as error:  # noqa: BLE001
         problem = f"{type(error).__name__}: {error}"
+    if problem:
         result |= {"content": problem, "is_error": True}
     _log({"tool": call.name, "input": call.input, "error": problem})
     if show:
