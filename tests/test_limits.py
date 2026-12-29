@@ -170,7 +170,7 @@ def test_nobody_typing_is_a_no(monkeypatch):
 
 def test_only_a_shown_run_can_say_yes(monkeypatch):
     given = []
-    monkeypatch.setattr(app, "research", lambda question, team, show, ask: given.append(ask) or [])
+    monkeypatch.setattr(app, "research", lambda question, team, show, ask, before=(): given.append(ask) or [])
     app.agent_answer("Who do I call?", team=True, show=False)
     app.agent_answer("Who do I call?", team=True, show=True)
     assert given == [None, app.yes_or_no]

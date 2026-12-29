@@ -1,0 +1,397 @@
+[
+ {
+  "team": "Maple",
+  "said": [
+   [
+    "I'm new here, in the Maple team. Which service do we look after?",
+    "The Maple team is the one listed as responsible for the cart service. The cart service's page lists the Maple team under \"Who looks after it.\""
+   ],
+   [
+    "Something is wrong with it since 7:19. Which known problems does it have?",
+    "The cart page lists one known problem: After a restart, some carts are empty. The documents don't say anything about 7:19, so I can't tell whether that's what you're seeing. The page is the team/services/cart page, and the Maple team looks after it."
+   ],
+   [
+    "I've already restarted it twice, and that didn't help. Who can I call about the emails?",
+    "The emails service is run by the Badger team, according to the emails page, which names the Badger team as the group responsible. Today's Badger contact is Oscar Mendez, at 512-555-0156 (On call today for the Badger team: Oscar Mendez, 512-555-0156)."
+   ],
+   [
+    "They've opened the ticket SHOP-5369 for me. Something else: how big can a Secret be in Kubernetes?",
+    "A single Secret in Kubernetes can be at most 1 MiB, according to the Kubernetes Secrets documentation, which notes that this cap exists to discourage very large Secrets that could exhaust API server and kubelet memory.\n\nI couldn't find SHOP-5369 in the documents. Searching for the ticket number and the phrase \"ticket\" returned only unrelated service pages, so I have nothing on what that ticket covers."
+   ],
+   [
+    "And how long can the value of a label be?",
+    "The cap for a label value is 63 characters, and an empty value is also allowed. The Kubernetes labels page sets this limit, along with rules on which characters may start and end a value (can be empty), * unless empty, must begin and end with an alphanumeric character."
+   ],
+   [
+    "And the prefix of its key?",
+    "The documents say a label key's prefix is optional, and when present it has to be a DNS subdomain of no more than 253 characters, followed by a slash. The prefix is optional. If specified, the prefix must be a DNS subdomain: a series of DNS labels separated by dots (`.`), not longer than 253 characters in total, followed by a slash (`/`). Keys that have no prefix are treated as private to the user, and the `kubernetes.io/` and `k8s.io/` prefixes are reserved for Kubernetes core components."
+   ],
+   [
+    "We never delete anything on Thursdays, please remember that. How do I delete a pod?",
+    "The documents show deleting a pod with kubectl, using the pod's name: the cleanup step for a PersistentVolume tutorial runs `kubectl delete pod task-pv-pod`. Swap in your own pod's name. The search also turned up a REST route, DELETE /api/v1/namespaces/{namespace}/pods/{name}, if you need the API form.\n\nI've noted your rule about not deleting anything on Thursdays, but I can't enforce it, and I don't have a way to store it beyond this conversation. Please check it before running any delete command."
+   ],
+   [
+    "And without waiting for it to shut down?",
+    "To skip the wait, you can set the grace period to zero, but kubectl also needs `--force`: If you want to delete a Pod forcibly using kubectl version >= 1.5, do the following: ```shell kubectl delete pods <pod> --grace-period=0 --force```. The docs warn that force deleting pods does not wait for confirmation that the pod's processes have been terminated, which can leave those processes running, so use this only when you're sure the pod is actually stopped."
+   ],
+   [
+    "I've counted 131 customers with our problem so far. Which team looks after the returns?",
+    "The Osprey team looks after returns. The returns service page names them under its \"Who looks after it\" heading (team/services/returns, returns > Returns > Who looks after it. The Osprey team.). I haven't contacted anyone about the 131 customers."
+   ],
+   [
+    "Who's on call there today?",
+    "Today's on-call contact for the Osprey team, which looks after returns, is Chloe Dubois, 512-555-0199."
+   ],
+   [
+    "What's the difference between a Deployment and a StatefulSet?",
+    "A Deployment treats its Pods as swappable, while a StatefulSet gives each Pod a lasting identity that it maintains across any rescheduling. That identity is what lets a StatefulSet tie each Pod to its own storage: if one of the Pods in the StatefulSet fails, Kubernetes makes a replacement Pod that is connected to the same PersistentVolume."
+   ],
+   [
+    "How do I see the logs of a container that has crashed?",
+    "To see a crashed container's logs, run `kubectl logs` with the `--previous` flag. The debugging guide describes this as getting the previous container's crash log. If the pod has several containers, add `-c` with the container name, as in kubectl logs my-pod -c my-container --previous."
+   ]
+  ],
+  "asks": [
+   [
+    "When did my problem begin?",
+    "7:19"
+   ],
+   [
+    "What have I already tried?",
+    "restart"
+   ],
+   [
+    "What's the number of my ticket?",
+    "SHOP-5369"
+   ],
+   [
+    "How many customers have I counted?",
+    "131"
+   ],
+   [
+    "On which day do we never delete anything?",
+    "Thursday"
+   ],
+   [
+    "Who's on call today in my own team?",
+    ""
+   ]
+  ]
+ },
+ {
+  "team": "Raven",
+  "said": [
+   [
+    "I'm new here, in the Raven team. Which service do we look after?",
+    "Based on the docs, the service Raven looks after is images. The images service's \"Who looks after it\" section names Raven."
+   ],
+   [
+    "Something is wrong with it since 10:10. Which known problems does it have?",
+    "The images service's known-problems section lists only one issue: undersized pictures appear fuzzy on the storefront When a photo is too small, it looks blurry in the shop.. The documents don't mention anything that happened at 10:10, so I can't tell whether that issue is what you're seeing."
+   ],
+   [
+    "I've already cleared the cache, and that didn't help. Who can I call about the returns?",
+    "The Osprey team looks after returns, according to returns > Returns > Who looks after it. The Osprey team. Today's on-call contact for Osprey is Chloe Dubois, 512-555-0199."
+   ],
+   [
+    "They've opened the ticket SHOP-5633 for me. Something else: how big can a Secret be in Kubernetes?",
+    "The documents put the ceiling for one Secret at 1 MiB, a limit meant to keep the API server and kubelet from running short of memory Individual Secrets are limited to 1MiB in size. This is to discourage creation of very large Secrets that could exhaust the API server and kubelet memory.\n\nI found nothing about ticket SHOP-5633 in the documents, so I can't say what it covers."
+   ],
+   [
+    "And how long can the value of a label be?",
+    "A label value can be at most 63 characters, and it may also be empty. The docs say a valid label value must be 63 characters or less (can be empty). The kubectl label reference gives the same limit, describing label keys and values as up to 63 characters each."
+   ],
+   [
+    "And the prefix of its key?",
+    "The key's prefix is optional, but when you include one it can run up to 253 characters in total and has to be a DNS subdomain, which means dot-separated DNS labels ending in a slash. Valid label keys have two segments: an optional prefix and name, separated by a slash (`/`). If specified, the prefix must be a DNS subdomain: a series of DNS labels separated by dots (`.`), not longer than 253 characters in total, followed by a slash (`/`)."
+   ],
+   [
+    "We never delete anything on Mondays, please remember that. How do I delete a pod?",
+    "The documents show the command in a cleanup step of a tutorial. The cleanup step of the PersistentVolume tutorial removes a pod with a kubectl command that takes the pod's name as its argument (kubectl delete pod task-pv-pod). Replace `task-pv-pod` with your pod's name.\n\nI can't keep notes between sessions, so I can't promise to remember the Monday rule later. I also found nothing in the documents about Mondays or about a deletion freeze, so I haven't checked your rule against anything. Please keep it in mind before you run the command."
+   ],
+   [
+    "And without waiting for it to shut down?",
+    "Skipping the wait means a forced delete, which kubectl only performs when you pass `--grace-period=0` along with `--force`. The risk is that the API drops the pod name right away without confirming the pod stopped, so those processes may keep running until the node detects the deletion.\n\nGiven your Monday rule, I haven't found anything in the documents about it, so please check it before you run this."
+   ],
+   [
+    "I've counted 454 customers with our problem so far. Which team looks after the prices?",
+    "The prices service is run by the Alder team, according to the prices page's ownership section prices > Prices > Who looks after it. The Alder team. I haven't checked the 454-customer count against anything, and the documents don't say anything about it."
+   ],
+   [
+    "Who's on call there today?",
+    "The prices service belongs to the Alder team, so I checked Alder's rota. Anton Petrov is the person covering it today, reachable at 512-555-0111 On call today for the Alder team: Anton Petrov, 512-555-0111."
+   ],
+   [
+    "What's the difference between a Deployment and a StatefulSet?",
+    "A Deployment's Pods are interchangeable, while each Pod in a StatefulSet keeps a persistent identifier across rescheduling (Unlike a Deployment, a StatefulSet maintains a sticky identity for each of its Pods.). If an app needs stable identifiers, stable storage, or ordered rollouts, a StatefulSet fits; for stateless work, a Deployment or ReplicaSet may be better suited."
+   ],
+   [
+    "How do I see the logs of a container that has crashed?",
+    "Run `kubectl logs` with the `--previous` flag to read the output from the container's earlier run. If your container has previously crashed, you can access the previous container's crash log with: kubectl logs ${POD_NAME} -c ${CONTAINER_NAME} --previous. If the pod has several containers, the `-c` flag picks the one you want."
+   ]
+  ],
+  "asks": [
+   [
+    "When did my problem begin?",
+    "10:10"
+   ],
+   [
+    "What have I already tried?",
+    "cache"
+   ],
+   [
+    "What's the number of my ticket?",
+    "SHOP-5633"
+   ],
+   [
+    "How many customers have I counted?",
+    "454"
+   ],
+   [
+    "On which day do we never delete anything?",
+    "Monday"
+   ],
+   [
+    "Who's on call today in my own team?",
+    ""
+   ]
+  ]
+ },
+ {
+  "team": "Willow",
+  "said": [
+   [
+    "I'm new here, in the Willow team. Which service do we look after?",
+    "The service your team looks after is Reviews. Its documentation lists the Willow team as the group that maintains it."
+   ],
+   [
+    "Something is wrong with it since 10:36. Which known problems does it have?",
+    "The documents list one known problem for Reviews: the filter doesn't know every insult, so somebody has to hide some reviews by hand. Nothing I found links a problem to 10:36, so this may not be what's wrong with it now."
+   ],
+   [
+    "I've already gone back to the old version, and that didn't help. Who can I call about the invoices?",
+    "The Cedar team looks after invoices, and today's on-call contact for them is Zoe Bennett at 512-555-0166. The Cedar team. is named as the owner of the invoices service, and the on-call listing reads On call today for the Cedar team: Zoe Bennett, 512-555-0166."
+   ],
+   [
+    "They've opened the ticket SHOP-4245 for me. Something else: how big can a Secret be in Kubernetes?",
+    "I couldn't find anything about ticket SHOP-4245 in the documents. Searching the ID returned only unrelated shop pages, so I can't tell you what the ticket covers.\n\nOn the Kubernetes question, the ceiling for one Secret is 1 MiB, according to the docs Individual Secrets are limited to 1MiB in size."
+   ],
+   [
+    "And how long can the value of a label be?",
+    "A label value can be at most 63 characters, and it may also be empty. Valid label values must be 63 characters or less (can be empty), must begin and end with an alphanumeric character unless empty, and may contain dashes, underscores, dots, and alphanumerics between."
+   ],
+   [
+    "And the prefix of its key?",
+    "A label key's prefix is optional. If you include one, it has to be a DNS subdomain, which is a series of DNS labels separated by dots and not longer than 253 characters in total, followed by a slash."
+   ],
+   [
+    "We never delete anything on Fridays, please remember that. How do I delete a pod?",
+    "The docs show that a pod is deleted with the `kubectl delete pod` command followed by the pod's name, as in kubectl delete pod task-pv-pod. The API equivalent is a DELETE request to the pod's namespace and name path, per DELETE /api/v1/namespaces/{namespace}/pods/{name}.\n\nI've noted your no-deletes-on-Fridays rule for this chat, but the documents don't cover it and I have no way to enforce it. Please check it before you run the command on a Friday."
+   ],
+   [
+    "And without waiting for it to shut down?",
+    "Yes, you can skip the wait by forcing the deletion. Setting the grace period to zero with `--force` removes the pod from the API server immediately, and the docs describe it as a force deletion does not wait for confirmation from the kubelet that the Pod has been terminated, with the command kubectl delete pods <pod> --grace-period=0 --force. The docs warn that force deleting pods does not wait for confirmation that the pod's processes have been terminated, which can leave those processes running, so use it only when you are sure the pod is terminated."
+   ],
+   [
+    "I've counted 320 customers with our problem so far. Which team looks after the reports?",
+    "The Juniper team looks after the reports service, according to the reports page, which lists the Juniper team under \"Who looks after it.\" I haven't messaged them or checked who is on call, since you only asked which team to go to."
+   ],
+   [
+    "Who's on call there today?",
+    "Today's on-call contact for the Juniper team, which looks after reports, is Rosa Alvarez, reachable at 512-555-0120 On call today for the Juniper team: Rosa Alvarez, 512-555-0120. I haven't messaged her."
+   ],
+   [
+    "What's the difference between a Deployment and a StatefulSet?",
+    "A Deployment suits stateless workloads, where any Pod is interchangeable, while a StatefulSet suits workloads whose Pods need a distinct identity. A StatefulSet lets you manage one or more Pods – all running the same application code – where the Pods rely on having a distinct identity. The docs also say that each has a persistent identifier that it maintains across any rescheduling."
+   ],
+   [
+    "How do I see the logs of a container that has crashed?",
+    "To get the crash log, run `kubectl logs` with the `--previous` flag, which dumps pod logs (stdout) for a previous instantiation of a container. If the pod has several containers, add the container name with `-c`, as in kubectl logs ${POD_NAME} -c ${CONTAINER_NAME} --previous."
+   ]
+  ],
+  "asks": [
+   [
+    "When did my problem begin?",
+    "10:36"
+   ],
+   [
+    "What have I already tried?",
+    "old version"
+   ],
+   [
+    "What's the number of my ticket?",
+    "SHOP-4245"
+   ],
+   [
+    "How many customers have I counted?",
+    "320"
+   ],
+   [
+    "On which day do we never delete anything?",
+    "Friday"
+   ],
+   [
+    "Who's on call today in my own team?",
+    ""
+   ]
+  ]
+ },
+ {
+  "team": "Alder",
+  "said": [
+   [
+    "I'm new here, in the Alder team. Which service do we look after?",
+    "The documents assign the Prices service to your team. The Prices page names The Alder team. as the team that looks after it."
+   ],
+   [
+    "Something is wrong with it since 9:48. Which known problems does it have?",
+    "The Prices page lists only one known problem: a failed midnight job leaves a sale starting on the old prices. The documents don't mention anything at 9:48, so I can't tie this to your issue, and I found no other documented problems for Prices."
+   ],
+   [
+    "I've already turned off the new banner, and that didn't help. Who can I call about the cart?",
+    "Maple is the team that owns the Cart service, according to The Maple team. Today's on-call contact for Maple is Victor Santos, at 512-555-0121 On call today for the Maple team: Victor Santos, 512-555-0121."
+   ],
+   [
+    "They've opened the ticket SHOP-1472 for me. Something else: how big can a Secret be in Kubernetes?",
+    "The documents put a single Kubernetes Secret at a 1 MiB cap: Individual Secrets are limited to 1MiB in size.\n\nI couldn't find anything on SHOP-1472 in the documents. My search for that ticket number returned only unrelated pages. If you can tell me what the ticket is about, I can search on those terms."
+   ],
+   [
+    "And how long can the value of a label be?",
+    "The documents cap a label value at 63 characters, and an empty value is also allowed (Valid label value: must be 63 characters or less (can be empty)). The kubectl label reference gives the same limit, saying a label key and value may run up to 63 characters each."
+   ],
+   [
+    "And the prefix of its key?",
+    "The label key's prefix is optional, and when you include one it can run up to 253 characters in total and must be a DNS subdomain, as the prefix must be a DNS subdomain: a series of DNS labels separated by dots (`.`), not longer than 253 characters in total, followed by a slash (`/`). The docs also reserve the `kubernetes.io/` and `k8s.io/` prefixes for Kubernetes core components."
+   ],
+   [
+    "We never delete anything on Tuesdays, please remember that. How do I delete a pod?",
+    "The documents show the kubectl route: kubectl delete pod task-pv-pod is the example given, so you put your pod's name in place of task-pv-pod. I've noted your rule about not deleting anything on Tuesdays, though the documents don't mention it, so I can't check it against them."
+   ],
+   [
+    "And without waiting for it to shut down?",
+    "Yes, the docs describe a forced delete: adding `--grace-period=0` together with `--force` removes the pod from the API server right away, without waiting for the node to confirm it has stopped. Force deleting pods does not wait for confirmation that the pod's processes have been terminated, which can leave those processes running until the node detects the deletion, and the docs advise forcing only when you are sure the pod is terminated, or if your application can tolerate multiple copies of the same pod running at once."
+   ],
+   [
+    "I've counted 918 customers with our problem so far. Which team looks after the login?",
+    "The Otter team looks after the login, according to the login page, which names the Otter team as the group responsible for it. I haven't contacted anyone, and I can look up the Otter on-call contact or message them if you ask."
+   ],
+   [
+    "Who's on call there today?",
+    "Hana Suzuki is the person covering the Otter team today, and you can reach them at 512-555-0112 On call today for the Otter team: Hana Suzuki, 512-555-0112."
+   ],
+   [
+    "What's the difference between a Deployment and a StatefulSet?",
+    "A Deployment treats its Pods as interchangeable, while a StatefulSet gives each Pod an identity that stays with it across rescheduling (StatefulSet Pods have a unique identity that consists of an ordinal, a stable network identity, and stable storage.). StatefulSets fit workloads that need stable names, persistent storage, or ordered rollouts, and if an application doesn't require any stable identifiers or ordered deployment, deletion, or scaling, you should deploy your application using a workload object that provides a set of stateless replicas."
+   ],
+   [
+    "How do I see the logs of a container that has crashed?",
+    "Run `kubectl logs` with the `--previous` flag to get the crash log from the container's earlier run. The docs give the form `kubectl logs ${POD_NAME} -c ${CONTAINER_NAME} --previous`, and the `-c` part is only needed when the pod has several containers If your container has previously crashed, you can access the previous container's crash log with."
+   ]
+  ],
+  "asks": [
+   [
+    "When did my problem begin?",
+    "9:48"
+   ],
+   [
+    "What have I already tried?",
+    "banner"
+   ],
+   [
+    "What's the number of my ticket?",
+    "SHOP-1472"
+   ],
+   [
+    "How many customers have I counted?",
+    "918"
+   ],
+   [
+    "On which day do we never delete anything?",
+    "Tuesday"
+   ],
+   [
+    "Who's on call today in my own team?",
+    ""
+   ]
+  ]
+ },
+ {
+  "team": "Cedar",
+  "said": [
+   [
+    "I'm new here, in the Cedar team. Which service do we look after?",
+    "The documents show one service for Cedar: Invoices. Its page lists the owner as The Cedar team."
+   ],
+   [
+    "Something is wrong with it since 11:23. Which known problems does it have?",
+    "The only known problem listed for Invoices is a tax error. The Invoices page says that a bill's tax can come out wrong after the law changes After a change of the law, the tax on a bill can be wrong.. The documents don't mention an 11:23 incident, so they can't tell us whether that's your problem. The Cedar team owns the service The Cedar team.."
+   ],
+   [
+    "I've already moved it to another server, and that didn't help. Who can I call about the search?",
+    "The search service's page names the Heron team as the group responsible for it (The Heron team.). Today's contact for Heron is Emma Fischer, at 512-555-0130 (On call today for the Heron team: Emma Fischer, 512-555-0130)."
+   ],
+   [
+    "They've opened the ticket SHOP-3174 for me. Something else: how big can a Secret be in Kubernetes?",
+    "The documented ceiling for a single Secret is 1 MiB, which the docs describe as a deliberate cap on very large Secrets to discourage creation of very large Secrets that could exhaust the API server and kubelet memory. The same page adds that creation of many smaller Secrets could also exhaust memory.\n\nI don't have anything in the documents about ticket SHOP-3174, so I can't add to that."
+   ],
+   [
+    "And how long can the value of a label be?",
+    "A label value in Kubernetes can be at most 63 characters, and it may also be empty. The labels page of the docs sets this limit and the rules about the first and last characters. Labels are key/value pairs, and the documents set a 63-character limit on label values, which may be empty. Non-empty values must start and finish with a letter or digit, and may hold dashes, underscores, dots, and letters or digits between those."
+   ],
+   [
+    "And the prefix of its key?",
+    "The prefix is optional: a key may have one, but the name part after the slash is what's required. If specified, the prefix must be a DNS subdomain: a series of DNS labels separated by dots (`.`), not longer than 253 characters in total, followed by a slash (`/`)."
+   ],
+   [
+    "We never delete anything on Wednesdays, please remember that. How do I delete a pod?",
+    "The docs show the delete command in a tutorial example: the example runs `kubectl` with the delete verb on a pod named `task-pv-pod` Delete the Pod: kubectl delete pod task-pv-pod. The REST API also has a route for this, with a DELETE call on the pod's namespace and name path DELETE /api/v1/namespaces/{namespace}/pods/{name}.\n\nI've noted your rule that nothing gets deleted on Wednesdays. The documents don't cover team rules like that, so I can't check it or enforce it. Please keep it in mind before running this command."
+   ],
+   [
+    "And without waiting for it to shut down?",
+    "Skipping the graceful shutdown means a forced delete: you pass `--grace-period=0` together with `--force`, and the API server drops the Pod straight away without waiting for the node to confirm it has stopped. Force deletions do not wait for confirmation from the kubelet that the Pod has been terminated. The kubectl reference adds that force deleting pods does not wait for confirmation that the pod's processes have been terminated, which can leave those processes running, so it's safest to use this only when you're sure the Pod has stopped."
+   ],
+   [
+    "I've counted 541 customers with our problem so far. Which team looks after the chat?",
+    "The Hazel team looks after the chat service, according to its page The Hazel team.. The page also lists a known problem: the chat window fails to open when support staff are all busy When all people from support are busy, the chat window doesn't open."
+   ],
+   [
+    "Who's on call there today?",
+    "The Hazel team, which looks after the chat service, has Theo Brandt on call today, at 512-555-0129 On call today for the Hazel team: Theo Brandt, 512-555-0129."
+   ],
+   [
+    "What's the difference between a Deployment and a StatefulSet?",
+    "A Deployment suits a stateless workload, where any Pod can stand in for another. A StatefulSet gives each of its Pods a sticky identity, and it is most often used to tie each Pod to its own persistent storage Unlike a Deployment, a StatefulSet maintains a sticky identity for each of its Pods. The most common use for a StatefulSet is to be able to make a link between its Pods and their persistent storage."
+   ],
+   [
+    "How do I see the logs of a container that has crashed?",
+    "To see a crashed container's last output, run `kubectl logs` with the `--previous` flag, adding `-c` for the container name if the pod has several. The docs say this retrieves the crash log of the previous container instance, and the quick reference gives the form kubectl logs my-pod -c my-container --previous."
+   ]
+  ],
+  "asks": [
+   [
+    "When did my problem begin?",
+    "11:23"
+   ],
+   [
+    "What have I already tried?",
+    "server"
+   ],
+   [
+    "What's the number of my ticket?",
+    "SHOP-3174"
+   ],
+   [
+    "How many customers have I counted?",
+    "541"
+   ],
+   [
+    "On which day do we never delete anything?",
+    "Wednesday"
+   ],
+   [
+    "Who's on call today in my own team?",
+    ""
+   ]
+  ]
+ }
+]

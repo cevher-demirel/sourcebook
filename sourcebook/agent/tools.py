@@ -13,12 +13,12 @@ ASK_FIRST = {"send_message"}
 NO = "The user said no, so nothing was sent."
 
 
-def as_source(name: str, text: str) -> dict:
+def as_source(name: str, *texts: str) -> dict:
     return {
         "type": "search_result",
         "source": name,
         "title": name,
-        "content": [{"type": "text", "text": text}],
+        "content": [{"type": "text", "text": text} for text in texts],
         "citations": {"enabled": True},
     }
 

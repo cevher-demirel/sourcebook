@@ -3,6 +3,7 @@
 uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"
 uv run python -m sourcebook --team "Customers can't pay. Who do I call?"   (also the team's pages)
 uv run python -m sourcebook --team --agent "Customers can't pay. Who do I call?"   (Claude decides each search)
+uv run python -m sourcebook --team --chat   (I can ask back)
 """
 import sys
 from pathlib import Path
@@ -10,14 +11,16 @@ from pathlib import Path
 import yaml
 
 from llm.client import NoText, ask_with_sources
-from sourcebook.agent.loop import research
+from sourcebook.agent.loop import CHAT, research
+from sourcebook.agent.memory import Memory
 from sourcebook.search import one_search, search
 from sourcebook.workflow import in_steps
 
 PROMPT = yaml.safe_load(Path("prompts/answer.yaml").read_text(encoding="utf-8"))
 DOCS_SITE = "https://kubernetes.io/docs/"
 NOTHING = "I can't find that in the docs."
-OPTIONS = {"--team", "--agent"}
+NO_SOURCE = "(There's no source for this.)"
+OPTIONS = {"--team", "--agent", "--chat"}
 
 
 def numbered(parts: list[tuple[str, list[tuple[str, str]]]]) -> tuple[str, list[dict]]:
@@ -40,6 +43,8 @@ def footnotes(parts: list[tuple[str, list[tuple[int, str]]]], pages: list[str]) 
 
 
 def address(doc_id: str) -> str:
+    if doc_id == CHAT:
+        return doc_id
     if "/" not in doc_id:
         return f"{doc_id} (live, from the tool)"
     if doc_id.startswith("team/"):
@@ -70,29 +75,51 @@ def yes_or_no(tool: str, arguments: dict) -> bool:
         return False
 
 
-def agent_answer(question: str, team: bool = False, show: bool = False) -> tuple[str, list[dict]]:
+def agent_answer(
+    question: str, team: bool = False, show: bool = False, memory: Memory | None = None
+) -> tuple[str, list[dict]]:
+    before = memory.texts() if memory else []
     try:
-        return numbered(research(question, team, show, yes_or_no if show else None))
+        parts = research(question, team, show, yes_or_no if show else None, before=before)
     except NoText:
         return NOTHING, []
+    said, sources = numbered(parts)
+    if memory and not sources:
+        said = "".join(text for text, _ in parts) + f"\n{NO_SOURCE}"
+    return said, sources
+
+
+def show_answer(said: str, sources: list[dict]) -> None:
+    print(said)
+    for number, source in enumerate(sources, start=1):
+        print(f"\n[{number}] {address(source['page'])}")
+        print(f'    "{source["quote"]}"')
+
+
+def chat(team: bool) -> None:
+    memory = Memory()
+    print("Ask something. Just Enter ends our chat.")
+    while question := input("\nYou: ").strip():
+        said, sources = agent_answer(question, team, show=True, memory=memory)
+        show_answer(said, sources)
+        memory.remember(question, said)
 
 
 def main() -> None:
     options = {word for word in sys.argv[1:] if word.startswith("--") and " " not in word}
     if unknown := options - OPTIONS:
-        sys.exit(f"I don't know {', '.join(sorted(unknown))}. There's --team and --agent.")
+        sys.exit(f"I don't know {', '.join(sorted(unknown))}. There's --team, --agent and --chat.")
     question = " ".join(word for word in sys.argv[1:] if word not in options)
+    team = "--team" in options
+    if "--chat" in options:
+        return chat(team)
     if not question:
         sys.exit('Ask something: uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"')
-    team = "--team" in options
     if "--agent" in options:
         said, sources = agent_answer(question, team, show=True)
     else:
         said, sources = answer(question, ranked=in_steps, team=team)
-    print(said)
-    for number, source in enumerate(sources, start=1):
-        print(f"\n[{number}] {address(source['page'])}")
-        print(f'    "{source["quote"]}"')
+    show_answer(said, sources)
 
 
 if __name__ == "__main__":

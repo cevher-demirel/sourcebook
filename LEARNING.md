@@ -405,6 +405,19 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 **The rule:** an agent may read by itself. Anything other people see, or that can't be undone, needs a yes from a person, checked in code.
 
+### Day 26
+
+**A memory:** Claude keeps nothing between two questions (stateless), so `sourcebook/agent/memory.py` keeps what was said and sends it with the next question as a source called "our chat", which Claude can quote. It keeps what was said, not what was found. After more than 8 messages, the old part becomes a summary written with `prompts/summary.md`, and the last 4 messages stay word for word. `uv run python -m sourcebook --team --chat`.
+
+- Before: "What was the number again?" got "I can't find that in the docs.", with 915 tokens in: only the question and the tool cards.
+- In a chat: it knew which number I meant, and still checked it again with `on_call_today`, because who is on call can change. My ticket SHOP-4711 came back with the source "our chat": it's on no page anywhere. The first call of each question grew from 921 to 2,264 tokens over four questions, because old search results aren't kept.
+- What my summary must never lose: everything the person has told it, word for word: their team, times, ticket numbers, counts, and what they've already tried. That can't be found anywhere else. What came from the documents can be short, because it can be searched again.
+- The first prompt ("Summarize this chat in one or two sentences."): 15 of 30, 78 words, 2.74 cents. What they had already tried was lost in all 5 chats.
+- My prompt ("keep everything the person told you, exactly; what came from documents can be short."): 30 of 30, 299 words, 2.68 cents. A longer summary was not more expensive: the answers were in the memory, so Claude didn't need extra search steps.
+- The memory only lives while the chat is open. Keeping it longer would need dates (facts go out of date), and a way for people to see and delete what's kept.
+
+**The rule:** keep what a person tells you; re-find what can be looked up.
+
 ## Week 5 · v0.5 · Evaluation and ops
 
 **What I built:**

@@ -1,0 +1,20 @@
+[
+ {
+  "prompt": "Summarize this chat in one or two sentences.",
+  "of": 30,
+  "right": 15,
+  "words": 78,
+  "cents": 2.74,
+  "most": 8,
+  "keep": 4
+ },
+ {
+  "prompt": "keep everything the person told you, exactly; what came from documents can be short.",
+  "of": 30,
+  "right": 30,
+  "words": 299,
+  "cents": 2.68,
+  "most": 8,
+  "keep": 4
+ }
+]

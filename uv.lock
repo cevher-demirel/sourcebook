@@ -3941,10 +3941,10 @@ dev = [
 
 [[package]]
 name = "sourcebook-checks"
-version = "0.1.17"
+version = "0.1.18"
 source = { registry = "https://pixiolab.com/simple" }
 wheels = [
-    { url = "https://pixiolab.com/simple/files/sourcebook_checks-0.1.17-py3-none-any.whl", hash = "sha256:e96882cb256423534f0950e0ed864288969a010446b410a11aa3bf647197957a" },
+    { url = "https://pixiolab.com/simple/files/sourcebook_checks-0.1.18-py3-none-any.whl", hash = "sha256:4cbbaeee0f7b1fbd101e55baa129fa820ea6e14d93e408a4d99da6007b911dc0" },
 ]
 
 [[package]]

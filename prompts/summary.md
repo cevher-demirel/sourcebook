@@ -1,0 +1,1 @@
+keep everything the person told you, exactly; what came from documents can be short.

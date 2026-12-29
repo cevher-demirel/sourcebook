@@ -1,6 +1,7 @@
 """An agent with a budget. Claude decides what comes next, and my code decides when it's enough.
 
 uv run python -m sourcebook --team --agent "Customers can't pay. Who do I call?"
+uv run python -m sourcebook --team --chat   (I can ask back)
 uv run python -m sourcebook.agent.trace   (what has it done?)
 """
 import time
@@ -11,11 +12,13 @@ import yaml
 
 from llm.client import NoText, send
 from sourcebook.agent import trace
-from sourcebook.agent.tools import card_of, run, tools_for
+from sourcebook.agent.tools import as_source, card_of, run, tools_for
 from warmups.compare import PRICES
 
 PROMPT = yaml.safe_load(Path("prompts/agent.yaml").read_text(encoding="utf-8"))
 LAST_WORD = Path("prompts/last_word.md")
+OUR_CHAT = Path("prompts/chat.md")
+CHAT = "our chat"
 LIMITS = {"steps": 10, "cents": 1, "seconds": 30}
 
 
@@ -38,12 +41,19 @@ def parts_of(reply) -> list[tuple[str, list[tuple[str, str]]]]:
     ]
 
 
+def first_message(question: str, before) -> str | list[dict]:
+    if not before:
+        return question
+    chat = OUR_CHAT.read_text(encoding="utf-8")
+    return [as_source(CHAT, *before), {"type": "text", "text": chat}, {"type": "text", "text": question}]
+
+
 def research(
-    question: str, team: bool = False, show: bool = False, ask=None
+    question: str, team: bool = False, show: bool = False, ask=None, before=()
 ) -> list[tuple[str, list[tuple[str, str]]]]:
     tools, this_run = tools_for(team), uuid4().hex
     cards = [card_of(tool) for tool in tools]
-    messages: list[dict] = [{"role": "user", "content": question}]
+    messages: list[dict] = [{"role": "user", "content": first_message(question, before)}]
     used = {"steps": 0, "cents": 0.0, "seconds": 0.0}
     while True:
         used["steps"] += 1
