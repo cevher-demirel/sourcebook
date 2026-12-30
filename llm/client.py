@@ -107,7 +107,7 @@ def create(request: dict):
     raise RuntimeError("unreachable")
 
 
-def send(messages: list[dict], max_tokens: int = 400, model: str | None = None, **options):
+def send(messages: list[dict], max_tokens: int = 2000, model: str | None = None, **options):
     """Make the call, log it, print the status line, and return the whole response."""
     request = {"model": model or MODEL, "max_tokens": max_tokens, "messages": messages, **options}
     resp, attempt, latency = create(request)

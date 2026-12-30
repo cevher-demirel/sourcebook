@@ -1,4 +1,4 @@
-﻿concepts/workloads/pods/static-pods | How do I spot which kube-system Pods are static Pods, not normal ones?
+concepts/workloads/pods/static-pods | How do I spot which kube-system Pods are static Pods, not normal ones?
 concepts/workloads/pods/downward-api | Which Pod fields can I expose to a container using fieldRef?
 concepts/workloads/pods/_index | Why shouldn't I just create a Pod directly in Kubernetes, and what should I use instead?
 concepts/workloads/pods/pod-lifecycle | Why does my pod show CrashLoopBackOff in kubectl status over and over?

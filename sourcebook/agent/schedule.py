@@ -15,7 +15,7 @@ def on_call_today(team: str) -> str:
     The team is its name alone, like Falcon, not "Falcon team" and not a service like payments.
     If you only know the service, search the documents first: its page names the team.
     """
-    with SCHEDULE.open() as file:
+    with SCHEDULE.open(encoding="utf-8") as file:
         teams = {row["team"]: row for row in csv.DictReader(file)}
     if team not in teams:
         raise ValueError(

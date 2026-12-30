@@ -1,0 +1,16 @@
+[
+ {
+  "about": "Searches the documents.",
+  "of": 10,
+  "searched": 7,
+  "named": 0,
+  "cents": 0.76
+ },
+ {
+  "about": "The official Kubernetes docs: pods, nodes, kubectl, every setting and its default.\nThey're newer than what you learned, so for any Kubernetes question, search here first,\neven if you think you know the answer. Each result starts with the web address of its page.\nAlways put that address in your answer, so people can check it.",
+  "of": 10,
+  "searched": 10,
+  "named": 9,
+  "cents": 1.0
+ }
+]

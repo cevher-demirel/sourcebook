@@ -418,6 +418,19 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 **The rule:** keep what a person tells you; re-find what can be looked up.
 
+### Day 27
+
+**An MCP server:** other AI apps can now use my search. MCP (Model Context Protocol) is a common language between AI apps and tools. `sourcebook/server.py` offers `search_docs(query)`, and every result begins with the web address of its page (`data/addresses.json`, 1,792 pages). The app only sees what my server says about itself (`ABOUT`) and what my search finds. My prompt, my limits and "no source, no answer" stay at home.
+
+- Three silent failures fixed first: a BOM in `questions.txt` (question 1 could never be right), `send()` stopping at 400 tokens (long answers lost their address at the end), and the schedule read without UTF-8 ("Tomás" would become "TomÃ¡s", because `PYTHONUTF8` doesn't reach a server that another app starts).
+- A small app that knows nothing about Sourcebook, ten questions:
+  - "Searches the documents.": searched 7 of 10, named the right page 0 of 10, 0.76 cents. It had every address and never passed one on, because nobody told it to. In 3 questions it answered from memory.
+  - My new text (written with Claude Code), which says what the docs are, to search even if it thinks it knows, and to always put the address in the answer: searched 10 of 10, named the right page 9 of 10, 1.00 cent. The one `<-` named pod-priority-preemption, which has the answer; my answer key lists only pods pages.
+- In Claude Code, from an empty folder: it searched by itself, said 50 seconds (not the old 40), and named the kube-controller-manager page. It didn't ask me first: that depends on the app's settings, not on my server. With `--team`, "Customers can't pay in our shop. Who do I call?" got Carmen Ortiz, Falcon, after two calls.
+- What my server never gives away: `send_message`, because in another app I can't know who says yes; and my team's pages and who is on call, unless I start it with `--team`. Whatever the search finds goes to that app and the company behind it.
+
+**The rule:** a tool's description is a prompt for a stranger: tell it what to do with the result, not only what the result is.
+
 ## Week 5 · v0.5 · Evaluation and ops
 
 **What I built:**
