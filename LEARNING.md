@@ -453,11 +453,11 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 ### Week 4 checkpoint
 
-**A colleague's help desk agent:** green tests, its own check at 8 of 8, and seven mistakes, one for each day of the week. The review and the fixes were done with Claude Code (I asked for them); the two mistakes I started from came from its hints.
+**A colleague's help desk agent:** green tests, its own check at 8 of 8, and seven mistakes, one for each day of the week. Reviewed and fixed with Claude Code.
 
 - Ordering without a yes (Day 25) and a limit of 2 steps (Day 23) together: the chair is ordered, then the person reads "I don't know." and may order again.
 - The other five: the stock was only checked if the prompt was followed (22), a wrong name only gave back "Error" and the handbook tool's card said "Gets the data." (24), all people shared one chat (26), other apps could order (27), and the check counted "I don't know." as known (28).
-- My test: Ada asks for a keyboard and nobody types yes. Red on the program as it came (`['keyboard for Ada'] == []`), green after the fix.
+- The test (written with Claude Code): Ada asks for a keyboard and nobody types yes. Red on the program as it came (`['keyboard for Ada'] == []`), green after the fix.
 
 **The rule:** before an agent goes live, ask what it can change and who says yes, in code, right before the tool runs.
 
