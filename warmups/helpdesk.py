@@ -22,7 +22,7 @@ QUESTIONS, ORDERS = Path("samples/helpdesk_questions.txt"), Path("logs/orders.tx
 SYSTEM = """You are the help desk for new colleagues. Use your tools, and answer in a few sentences.
 Always check what's left before you order something."""
 client = anthropic.Anthropic(timeout=60)
-CHAT = []  # what was said before, so that people can ask follow-up questions
+STEPS = 10
 
 
 def words(text: str) -> set[str]:
@@ -30,20 +30,36 @@ def words(text: str) -> set[str]:
 
 
 def get(q: str) -> str:
-    """Gets the data."""
+    """Searches the company handbook: pay, holidays, the office, and how things work here.
+
+    Use it for every question about the company's rules, before you answer. Give it the main
+    words of the question. It returns the two pages that share the most words with them.
+    """
     pages = {page.stem: page.read_text() for page in PAGES.glob("*.md")}
     best = sorted(pages, key=lambda name: -len(words(q) & words(pages[name])))[:2]
     return "\n\n".join(f"{name}: {pages[name]}" for name in best)
 
 
 def left(item: str) -> str:
-    """How many of an item are left."""
+    """How many of an item are left. Use the item's name as it is in the stock list."""
     with STOCK.open() as file:
-        return {row["item"]: row["left"] for row in csv.DictReader(file)}[item]
+        stock = {row["item"]: row["left"] for row in csv.DictReader(file)}
+    if item not in stock:
+        names = ", ".join(stock)
+        raise ValueError(f"There's no item called '{item}'. The items are: {names}. Use one of these.")
+    return stock[item]
 
 
 def order(item: str, name: str) -> str:
-    """Orders an item for a colleague."""
+    """Orders an item for a colleague, only if some are left and the person says yes."""
+    if int(left(item)) < 1:
+        return f"Not ordered: there's no {item} left."
+    try:
+        yes = input(f"Order {item} for {name}? (y/n) ").strip().lower() == "y"
+    except EOFError:
+        yes = False
+    if not yes:
+        return f"Not ordered: nobody said yes to {item} for {name}."
     ORDERS.parent.mkdir(exist_ok=True)
     with ORDERS.open("a") as file:
         file.write(f"{date.today()} {item} for {name}\n")
@@ -70,34 +86,34 @@ def use(call) -> dict:
     result = {"type": "tool_result", "tool_use_id": call.id}
     try:
         return result | {"content": TOOLS[call.name](**call.input)}
-    except Exception:
-        return result | {"content": "Error", "is_error": True}
+    except Exception as problem:
+        return result | {"content": str(problem), "is_error": True}
 
 
 def answer(question: str) -> str:
-    """Claude looks things up until it knows the answer."""
-    CHAT.append({"role": "user", "content": question})
-    for _ in range(2):  # so that it never runs forever
+    """Claude looks things up until it knows the answer. Every question starts a new chat."""
+    chat = [{"role": "user", "content": question}]
+    for _ in range(STEPS):
         reply = client.messages.create(
-            model="claude-haiku-5-5", max_tokens=2000, system=SYSTEM, tools=CARDS, messages=CHAT
+            model="claude-haiku-5-5", max_tokens=2000, system=SYSTEM, tools=CARDS, messages=chat
         )
-        CHAT.append({"role": "assistant", "content": reply.content})
+        chat.append({"role": "assistant", "content": reply.content})
         calls = [block for block in reply.content if block.type == "tool_use"]
         if not calls:
             return "".join(block.text for block in reply.content if block.type == "text")
-        CHAT.append({"role": "user", "content": [use(call) for call in calls]})
+        chat.append({"role": "user", "content": [use(call) for call in calls]})
     return "I don't know."
 
 
 def check() -> None:
-    rows = [line.split(" | ") for line in QUESTIONS.read_text().splitlines()]
-    known = sum(bool(answer(question)) for needs, question in rows)
+    rows = [line.split(" | ", 1) for line in QUESTIONS.read_text().splitlines()]
+    known = sum(needs.lower() in answer(question).lower() for needs, question in rows)
     print(f"It knows the answer: {known} of {len(rows)}")
 
 
 def serve() -> None:
     server = MCPServer("helpdesk", instructions="The help desk of our company.")
-    for tool in TOOLS.values():
+    for tool in (get, left):
         server.add_tool(tool)
     server.run(transport="stdio")
 

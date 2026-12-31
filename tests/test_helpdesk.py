@@ -47,7 +47,7 @@ def desk(monkeypatch, tmp_path, capsys):
         if not isinstance(turn, str):
             which, *words = turn
             card = request["tools"][PLACES[which]]
-            wants = dict(zip(card["input_schema"]["properties"], words))
+            wants = dict(zip(card["input_schema"]["properties"], words, strict=False))
             stop, block = "tool_use", {"type": "tool_use", "name": card["name"], "input": wants}
             block["id"] = f"call_{len(asked)}"
         reply = {"id": "msg_1", "type": "message", "role": "assistant", "content": [block]}
@@ -126,3 +126,8 @@ def test_it_orders(desk):
 def test_the_check_counts(desk):
     run = desk.check("11 | How many keyboards are left?", ("left", "keyboard"), "There are 11.")
     assert "1 of 1" in run.screen
+
+
+def test_nobody_says_yes_so_nothing_is_ordered(desk):
+    run = desk("I'm Ada. A keyboard, please.", ("order", "keyboard", "Ada"), "I couldn't order it.")
+    assert run.orders == []

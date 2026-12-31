@@ -3,6 +3,13 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.4.1 · 2026-12-31
+
+### Fixed
+
+- `warmups/helpdesk.py`, a colleague's help desk agent with green tests and seven mistakes, one for each day of Week 4. It now checks the stock in code before an order, has room for 10 steps instead of 2, tells Claude the right item names after a wrong one, asks for a yes before it orders (nobody there is a no), starts a new chat for every person, offers only the read-only tools to other apps, and its check counts only answers that contain the right one.
+- `tests/test_helpdesk.py`: a test that was red on the program as it came (it ordered without anybody's yes) and is green now.
+
 ## v0.4 · 2026-12-31
 
 ### Added
