@@ -1,0 +1,34 @@
+# New questions, in other words than on your lists. Before the | is the way that fits.
+
+agent | Nobody can pay. Which colleague can fix that?
+agent | The cart is empty for everybody. I need somebody from that team on the phone.
+agent | Parcels go out without labels. Can you give me a number?
+agent | The product photos look terrible. Is there somebody I can wake up for that?
+agent | The sale has started, and the prices are still the old ones. Please connect me with the right person.
+agent | Customers write to support and nothing arrives. Where do I report that right now?
+agent | There's an insult in a review, and it has to go in ten minutes. What's the name of the person on duty?
+agent | The gift card codes don't work. Can you give me a contact?
+agent | Refunds are stuck. Whose job is that today?
+agent | The search in the shop finds nothing. Any idea who I should wake up?
+agent | Emails to customers aren't going out. Person on duty, please.
+agent | The invoices show the wrong tax. Get me the engineer in charge.
+agent | Login is broken for everybody. Emergency contact?
+agent | The daily report is missing. Which person has the pager today?
+agent | We've sold things we don't have. I have to talk to someone now.
+agent | Payments have been failing for ten minutes. Phone number of the team?
+workflow | Who can read a Secret?
+workflow | How do I find out who deleted a pod?
+workflow | What happens when I call the API too often?
+workflow | Which controllers run in the control plane?
+workflow | How many replicas does a Deployment have by default?
+workflow | What's the largest number of pods on one node?
+workflow | Who decides which node a pod runs on?
+workflow | How does one service call another one?
+workflow | How do I give a colleague read access to one namespace?
+workflow | What does a webhook get when the API server calls it?
+workflow | What happens when two people edit the same Deployment?
+workflow | What's the difference between a Role and a ClusterRole?
+workflow | How long does Kubernetes wait before it moves the pods of a broken node?
+workflow | Can I change a Secret while a pod uses it?
+workflow | What does OOMKilled mean, and how can I prevent it?
+workflow | How do I reach a pod from outside the cluster?

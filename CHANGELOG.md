@@ -3,6 +3,19 @@
 One entry per tag, newest first. Say what changed and which number it moved,
 so a reviewer can see how the system grew. Copy the v0.1 block for each new tag.
 
+## v0.4 · 2026-12-31
+
+### Added
+
+- A workflow (Day 22): Claude writes 1–3 searches, my code runs and joins them. Two-part questions 6 vs 2 of 15 against one search.
+- An agent (Day 23): Claude decides each next search; at most 10 steps. On-call questions 13 of 15, where one search and the workflow got 0.
+- `on_call_today` (Day 24): a live tool with a card written for Claude, only with `--team`. 3 to 14 of 15 right.
+- A trace, limits and a yes (Day 25): every step in logs/trace.jsonl; 10 steps, 1 cent, 30 s, with a last word; `send_message` only after my `y`.
+- A memory (Day 26): `--chat`, the chat as a source called "our chat", summaries after 8 messages. My summary prompt: 15 to 30 of 30.
+- An MCP server (Day 27): other AI apps use my search; each result starts with its page's address; team pages only with `--team`, no `send_message`. A stranger app named the right page 0 then 9 of 10.
+- Routing (Day 28): `choose.py` picks the workflow or the agent with one small call to Claude; `--search`, `--workflow`, `--agent` still pick it by hand. 16 of 16 people and 16 of 16 others on new questions, against 2 and 10 with two keywords.
+- Tests: 175, none calls Claude except the 6 from v0.2.
+
 ## v0.3.2 · 2026-12-27
 
 ### Added

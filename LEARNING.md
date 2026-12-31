@@ -431,6 +431,26 @@ My mentor asked me to ingest all of the docs, not just the pods folder. `ingest.
 
 **The rule:** a tool's description is a prompt for a stranger: tell it what to do with the result, not only what the result is.
 
+### Day 28
+
+**My program picks the way:** one search, the workflow or the agent. I measured all three on three kinds of questions (10 of each, asked twice, 180 answers) by cost per right answer: all the answers' cost divided by the right ones, because wrong answers cost money too.
+
+| | search | workflow | agent |
+|---|---|---|---|
+| one question | 16 of 20, 7.1 cents | 15 of 20, 11.6 cents | 15 of 20, 12.2 cents |
+| two in one | 2 of 20, 58.6 cents | 10 of 20, 17.9 cents | 11 of 20, 24.1 cents |
+| who is on call? | 0 of 20 | 0 of 20 | 19 of 20, 16.6 cents |
+
+(cents for 100 right answers; median waits 1.6 to 3.8 s)
+
+- The cheapest way can cost the most: one search on two-in-one questions is the cheapest call, but only 2 of 20 were right, so 100 right answers cost 58.6 cents.
+- Only questions about people go to my agent. For the others, the workflow is right about as often (15 vs 15, 10 vs 11: a coin) and costs less. One search did best on single questions (16 of 20, 7.1 cents), but 16 vs 15 could be chance, so my rule only chooses between workflow and agent.
+- In doubt, the agent: an easy question there only costs a bit more, a person's question at the workflow gets nobody (0 of 20).
+- Routing on 32 questions it had never seen (16 need a person): the words "who" or "call" (written with Claude Code) got 2 of 16 people and 10 of 16 others; people say "colleague", "contact", "pager", and "Who can read a Secret?" is about Kubernetes. A small call to Claude with my prompt (my ideas, shaped with Claude Code) got 16 of 16 and 16 of 16 on the first try, for about 0.004 cents a question.
+- The whole program with my rule: every one of 60 questions took the right way; 15, 8 and 18 of 20 right, about one second slower. With ten questions a day I keep the rule.
+
+**The rule:** count the price of a right answer, not of an answer.
+
 ## Week 5 · v0.5 · Evaluation and ops
 
 **What I built:**

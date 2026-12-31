@@ -2,8 +2,9 @@
 
 uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"
 uv run python -m sourcebook --team "Customers can't pay. Who do I call?"   (also the team's pages)
-uv run python -m sourcebook --team --agent "Customers can't pay. Who do I call?"   (Claude decides each search)
 uv run python -m sourcebook --team --chat   (I can ask back)
+
+choose.py picks the way to the answer. With --search, --workflow or --agent, I pick it myself.
 """
 import sys
 from pathlib import Path
@@ -13,6 +14,7 @@ import yaml
 from llm.client import NoText, ask_with_sources
 from sourcebook.agent.loop import CHAT, research
 from sourcebook.agent.memory import Memory
+from sourcebook.choose import WAYS, choose
 from sourcebook.search import one_search, search
 from sourcebook.workflow import in_steps
 
@@ -20,7 +22,8 @@ PROMPT = yaml.safe_load(Path("prompts/answer.yaml").read_text(encoding="utf-8"))
 DOCS_SITE = "https://kubernetes.io/docs/"
 NOTHING = "I can't find that in the docs."
 NO_SOURCE = "(There's no source for this.)"
-OPTIONS = {"--team", "--agent", "--chat"}
+PICKED = {f"--{way}": way for way in WAYS}
+OPTIONS = {"--team", "--chat", *PICKED}
 
 
 def numbered(parts: list[tuple[str, list[tuple[str, str]]]]) -> tuple[str, list[dict]]:
@@ -108,17 +111,22 @@ def chat(team: bool) -> None:
 def main() -> None:
     options = {word for word in sys.argv[1:] if word.startswith("--") and " " not in word}
     if unknown := options - OPTIONS:
-        sys.exit(f"I don't know {', '.join(sorted(unknown))}. There's --team, --agent and --chat.")
+        sys.exit(f"I don't know {', '.join(sorted(unknown))}. There's --team, --chat, {', '.join(PICKED)}.")
+    picked = [way for option, way in PICKED.items() if option in options]
+    if len(picked) > 1:
+        sys.exit(f"Pick only one of {', '.join(PICKED)}.")
     question = " ".join(word for word in sys.argv[1:] if word not in options)
     team = "--team" in options
     if "--chat" in options:
         return chat(team)
     if not question:
         sys.exit('Ask something: uv run python -m sourcebook "How long does Kubernetes wait before it force-kills a pod?"')
-    if "--agent" in options:
+    way = picked[0] if picked else choose(question, team)
+    print(f"way: {way}", file=sys.stderr)
+    if way == "agent":
         said, sources = agent_answer(question, team, show=True)
     else:
-        said, sources = answer(question, ranked=in_steps, team=team)
+        said, sources = answer(question, ranked=in_steps if way == "workflow" else one_search, team=team)
     show_answer(said, sources)
 
 

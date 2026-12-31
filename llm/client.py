@@ -10,6 +10,7 @@ from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
+from pydantic import BaseModel
 
 load_dotenv()
 
@@ -147,6 +148,16 @@ def ask(prompt: str, max_tokens: int = 400, strict: bool = True, **options) -> s
         strict=strict,
         **options,
     )
+
+
+def ask_for(form: type[BaseModel], question: str, max_tokens: int = 1024, **options) -> BaseModel:
+    """Ask a question and get a filled-in form back, a Pydantic class, instead of free text.
+
+    A cut-off, refused or empty answer raises NoText. One that doesn't fit raises ValidationError.
+    """
+    schema = {"type": "json_schema", "schema": form.model_json_schema()}
+    reply = ask(question, max_tokens=max_tokens, output_config={"effort": "low", "format": schema}, **options)
+    return form.model_validate_json(reply)
 
 
 def ask_with_sources(
